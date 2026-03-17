@@ -50,40 +50,56 @@ serve(async (req) => {
 
     console.log('Starting outfit transfer process...');
 
-    const prompt = `OUTFIT TRANSFER - ABSOLUTE IDENTITY PRESERVATION
+    const prompt = `OUTFIT TRANSFER - TWO-PHASE PROCESS
 
-CRITICAL RULES - FOLLOW EXACTLY:
+=== PHASE 1: STUDY AND MEMORIZE THE TARGET PERSON (HIGHEST PRIORITY) ===
+Look at the TARGET PERSON photo below FIRST. Memorize EVERYTHING about them:
+- Their EXACT face: every facial feature, expression, skin texture, skin tone
+- Their EXACT body shape: height, weight, muscle tone, body fat, proportions. Do NOT idealize or change ANY body dimension
+- Their EXACT pose: standing angle, leg position, arm position, shoulder tilt, head tilt, spine curvature
+- Their EXACT background, lighting, and environment
+- Their EXACT hair: color, length, style, texture
 
-1. IDENTITY PRESERVATION (HIGHEST PRIORITY - NON-NEGOTIABLE):
-   - The result MUST be IDENTICAL to the TARGET PERSON in every way:
-     * EXACT same face - every facial feature, expression, skin texture must be pixel-perfect preserved
-     * EXACT same body shape - same height, weight, muscle tone, body proportions. Do NOT make them taller, thinner, more muscular, or change any body dimension
-     * EXACT same skin tone and complexion
-     * EXACT same hair - color, length, style, texture
-     * EXACT same pose and posture
-     * EXACT same background and lighting environment
-   - The TARGET PERSON simply changed their clothes. Nothing else changed AT ALL.
-   - WARNING: Do NOT blend the model's body shape onto the target. The model photo is ONLY a clothing reference.
+You MUST reproduce this person EXACTLY as they are. They are NOT changing their pose, body, or face. They are ONLY changing clothes.
 
-2. OUTFIT TRANSFER (SECONDARY):
-   - Extract ONLY the clothing from the MODEL PHOTO
-   - Apply these clothes onto the TARGET PERSON's UNCHANGED body
-   - Preserve exact colors, patterns, textures from MODEL PHOTO
-   - Adapt clothing fit to the TARGET PERSON's actual body shape, not the model's
-   - Clothes should drape naturally on the TARGET PERSON's real proportions
+=== PHASE 2: EXTRACT CLOTHING ONLY FROM MODEL PHOTO ===
+From the MODEL PHOTO, extract ONLY the clothing design:
+- Garment shapes, colors, patterns, textures, fabric type
+- Do NOT extract the model's body shape, height, muscularity, or pose
+- The model photo is PURELY a clothing catalog reference. Ignore their body completely.
 
-3. REALISM:
-   - Natural fabric draping matching TARGET PERSON's actual body
-   - Proper shadows matching TARGET PERSON's original lighting
-   - Seamless edges where clothing meets skin
+=== STRICT RULES ===
+1. POSE PRESERVATION (NON-NEGOTIABLE):
+   - The output pose MUST be PIXEL-IDENTICAL to the TARGET PERSON's pose
+   - NEVER change the standing angle, leg position, arm position, or body orientation
+   - If target is leaning left, output MUST lean left. If target has arms crossed, output MUST have arms crossed
+   - The camera angle and distance MUST match the TARGET PERSON's photo exactly
 
-OUTPUT: ONE photorealistic image that looks like the TARGET PERSON took a photo wearing the model's outfit. The person must be 100% recognizable as the TARGET PERSON.`;
+2. BODY SHAPE PRESERVATION (NON-NEGOTIABLE):
+   - Keep the TARGET PERSON's EXACT body proportions: same waist, same shoulders, same legs, same arms
+   - Do NOT make them taller, thinner, more muscular, or change ANY body dimension
+   - Do NOT blend the model's physique onto the target. The model's body is IRRELEVANT
+   - Clothing must drape and fit according to the TARGET PERSON's real body, not the model's
+
+3. FACE PRESERVATION (NON-NEGOTIABLE):
+   - The face MUST be 100% identical to the TARGET PERSON
+   - Same expression, same skin texture, same complexion, same facial structure
+
+4. CLOTHING APPLICATION:
+   - Map the extracted clothing onto the TARGET PERSON's unchanged body
+   - Adapt fit naturally to the target's actual proportions
+   - Preserve exact colors, patterns from the model's outfit
+   - Natural fabric draping matching target's body and pose
+
+OUTPUT: ONE photorealistic image of the TARGET PERSON in their original pose wearing the model's outfit. The person must be 100% recognizable as themselves.`;
 
     const contentArray = [
       { type: "text", text: prompt },
-      { type: "text", text: "=== MODEL PHOTO (copy the outfit FROM this person) ===" },
+      { type: "text", text: "=== TARGET PERSON (STUDY THIS PERSON FIRST - memorize their face, body, and pose) ===" },
+      { type: "image_url", image_url: { url: bodyImage } },
+      { type: "text", text: "=== MODEL PHOTO (extract ONLY the clothing from this photo, ignore their body) ===" },
       { type: "image_url", image_url: { url: modelImage } },
-      { type: "text", text: "=== TARGET PERSON (apply the outfit TO this person, keep their face/body/pose) ===" },
+      { type: "text", text: "=== TARGET PERSON AGAIN (generate output matching THIS EXACT person, pose, and body shape) ===" },
       { type: "image_url", image_url: { url: bodyImage } },
     ];
 
