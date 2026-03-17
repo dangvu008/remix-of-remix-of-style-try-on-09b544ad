@@ -50,28 +50,34 @@ serve(async (req) => {
 
     console.log('Starting outfit transfer process...');
 
-    const prompt = `OUTFIT TRANSFER - STRICT ACCURACY REQUIRED
+    const prompt = `OUTFIT TRANSFER - ABSOLUTE IDENTITY PRESERVATION
 
-YOU MUST FOLLOW THESE RULES EXACTLY:
+CRITICAL RULES - FOLLOW EXACTLY:
 
-1. TASK: Transfer the ENTIRE OUTFIT from the MODEL PHOTO onto the TARGET PERSON photo.
+1. IDENTITY PRESERVATION (HIGHEST PRIORITY - NON-NEGOTIABLE):
+   - The result MUST be IDENTICAL to the TARGET PERSON in every way:
+     * EXACT same face - every facial feature, expression, skin texture must be pixel-perfect preserved
+     * EXACT same body shape - same height, weight, muscle tone, body proportions. Do NOT make them taller, thinner, more muscular, or change any body dimension
+     * EXACT same skin tone and complexion
+     * EXACT same hair - color, length, style, texture
+     * EXACT same pose and posture
+     * EXACT same background and lighting environment
+   - The TARGET PERSON simply changed their clothes. Nothing else changed AT ALL.
+   - WARNING: Do NOT blend the model's body shape onto the target. The model photo is ONLY a clothing reference.
 
-2. IDENTITY PRESERVATION (CRITICAL):
-   - Keep the EXACT same face, hair color, hairstyle, skin tone, body shape from the TARGET PERSON photo
-   - Keep the EXACT same pose and background from the TARGET PERSON photo
-   - The result must look like the TARGET PERSON, NOT the model
+2. OUTFIT TRANSFER (SECONDARY):
+   - Extract ONLY the clothing from the MODEL PHOTO
+   - Apply these clothes onto the TARGET PERSON's UNCHANGED body
+   - Preserve exact colors, patterns, textures from MODEL PHOTO
+   - Adapt clothing fit to the TARGET PERSON's actual body shape, not the model's
+   - Clothes should drape naturally on the TARGET PERSON's real proportions
 
-3. OUTFIT TRANSFER (CRITICAL):
-   - Copy ALL clothing items from the MODEL PHOTO: top, bottom, shoes, accessories, layers, everything visible
-   - Preserve the EXACT colors, patterns, textures, and designs of each clothing item from the MODEL PHOTO
-   - Maintain the outfit styling: how items are layered, tucked, rolled, etc.
+3. REALISM:
+   - Natural fabric draping matching TARGET PERSON's actual body
+   - Proper shadows matching TARGET PERSON's original lighting
+   - Seamless edges where clothing meets skin
 
-4. REALISM:
-   - Natural fabric draping matching the TARGET PERSON's body shape and pose
-   - Proper shadows and lighting matching the TARGET PERSON's photo
-   - Seamless integration - should look like a real photo of the TARGET PERSON wearing the model's outfit
-
-OUTPUT: Generate ONE photorealistic image of the TARGET PERSON wearing the MODEL's complete outfit.`;
+OUTPUT: ONE photorealistic image that looks like the TARGET PERSON took a photo wearing the model's outfit. The person must be 100% recognizable as the TARGET PERSON.`;
 
     const contentArray = [
       { type: "text", text: prompt },
