@@ -238,7 +238,7 @@ export const SelectedClothingList = forwardRef<HTMLDivElement, SelectedClothingL
             const isRemoving = item && removingItems.has(item.id);
             const isExpanded = expandedCategory === slot.category;
             const categoryClothing = getClothingForCategory(slot.category);
-            const IconComponent = slot.icon;
+            const slotEmoji = slot.emoji;
             
               return (
                 <div key={slot.category} className="flex flex-col items-center gap-1">
