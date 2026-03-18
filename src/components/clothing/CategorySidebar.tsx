@@ -1,8 +1,7 @@
-import { ImagePlus } from 'lucide-react';
+import { ImagePlus, Shirt, Square, Footprints, Glasses, Crown, MoreHorizontal } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { ClothingCategory } from '@/types/clothing';
 import { cn } from '@/lib/utils';
-import { categoryEmojis } from '@/utils/categoryEmojis';
 
 interface CategorySidebarProps {
   activeCategory: ClothingCategory;
@@ -10,13 +9,13 @@ interface CategorySidebarProps {
   onAddClothing: () => void;
 }
 
-const categories: { id: ClothingCategory; emoji: string; label: string }[] = [
-  { id: 'top', emoji: categoryEmojis.top, label: 'Áo' },
-  { id: 'bottom', emoji: categoryEmojis.bottom, label: 'Quần' },
-  { id: 'dress', emoji: categoryEmojis.dress, label: 'Váy' },
-  { id: 'shoes', emoji: categoryEmojis.shoes, label: 'Giày' },
-  { id: 'accessory', emoji: categoryEmojis.accessory, label: 'Phụ kiện' },
-  { id: 'all', emoji: categoryEmojis.all, label: 'Khác' },
+const categories: { id: ClothingCategory; icon: React.ElementType; label: string }[] = [
+  { id: 'top', icon: Shirt, label: 'Áo' },
+  { id: 'bottom', icon: Square, label: 'Quần' },
+  { id: 'dress', icon: Crown, label: 'Váy' },
+  { id: 'shoes', icon: Footprints, label: 'Giày' },
+  { id: 'accessory', icon: Glasses, label: 'Phụ kiện' },
+  { id: 'all', icon: MoreHorizontal, label: 'Khác' },
 ];
 
 export const CategorySidebar = ({ 
@@ -39,6 +38,7 @@ export const CategorySidebar = ({
       
       {/* Category buttons */}
       {categories.map((cat) => {
+        const Icon = cat.icon;
         const isActive = activeCategory === cat.id;
         
         return (
@@ -51,7 +51,7 @@ export const CategorySidebar = ({
               isActive && "scale-105"
             )}
           >
-            <span className="text-xl leading-none">{cat.emoji}</span>
+            <Icon size={20} />
             <span className="text-[10px]">{cat.label}</span>
           </Button>
         );

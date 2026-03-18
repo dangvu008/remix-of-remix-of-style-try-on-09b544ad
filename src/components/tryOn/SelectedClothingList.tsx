@@ -1,12 +1,11 @@
 import { ClothingItem, ClothingCategory } from '@/types/clothing';
-import { X, Sparkles, Filter, Plus, Upload } from 'lucide-react';
+import { X, Sparkles, Filter, Plus, Shirt, Square, Crown, Footprints, Glasses, Upload } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useState, useEffect, useRef, forwardRef } from 'react';
 import confetti from 'canvas-confetti';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { TranslationKey } from '@/i18n/translations';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
-import { categoryEmojis } from '@/utils/categoryEmojis';
 
 interface SelectedClothingListProps {
   items: ClothingItem[];
@@ -19,12 +18,12 @@ interface SelectedClothingListProps {
 
 type OutfitCategory = 'top' | 'bottom' | 'dress' | 'shoes' | 'accessory';
 
-const outfitSlots: { category: OutfitCategory; labelKey: TranslationKey; emoji: string }[] = [
-  { category: 'top', labelKey: 'slot_top', emoji: categoryEmojis.top },
-  { category: 'bottom', labelKey: 'slot_bottom', emoji: categoryEmojis.bottom },
-  { category: 'dress', labelKey: 'slot_dress', emoji: categoryEmojis.dress },
-  { category: 'shoes', labelKey: 'slot_shoes', emoji: categoryEmojis.shoes },
-  { category: 'accessory', labelKey: 'slot_accessory', emoji: categoryEmojis.accessory },
+const outfitSlots: { category: OutfitCategory; labelKey: TranslationKey; icon: React.ElementType }[] = [
+  { category: 'top', labelKey: 'slot_top', icon: Shirt },
+  { category: 'bottom', labelKey: 'slot_bottom', icon: Square },
+  { category: 'dress', labelKey: 'slot_dress', icon: Crown },
+  { category: 'shoes', labelKey: 'slot_shoes', icon: Footprints },
+  { category: 'accessory', labelKey: 'slot_accessory', icon: Glasses },
 ];
 
 // Common colors with their display names
@@ -238,7 +237,7 @@ export const SelectedClothingList = forwardRef<HTMLDivElement, SelectedClothingL
             const isRemoving = item && removingItems.has(item.id);
             const isExpanded = expandedCategory === slot.category;
             const categoryClothing = getClothingForCategory(slot.category);
-            const slotEmoji = slot.emoji;
+            const IconComponent = slot.icon;
             
               return (
                 <div key={slot.category} className="flex flex-col items-center gap-1">
@@ -291,7 +290,7 @@ export const SelectedClothingList = forwardRef<HTMLDivElement, SelectedClothingL
                         </div>
                       ) : (
                         <div className="w-full h-full flex flex-col items-center justify-center hover:bg-primary/5 transition-colors">
-                          <span className="text-xl leading-none mb-1">{slotEmoji}</span>
+                          <IconComponent size={22} className="text-muted-foreground/60 mb-1" strokeWidth={1.5} />
                           <Plus size={14} className="text-primary" />
                         </div>
                       )}
@@ -403,7 +402,7 @@ export const SelectedClothingList = forwardRef<HTMLDivElement, SelectedClothingL
                     <div className="max-h-60 overflow-y-auto p-3">
                       {categoryClothing.length === 0 ? (
                         <div className="text-center py-6">
-                          <span className="text-3xl leading-none mx-auto mb-2">{slotEmoji}</span>
+                          <IconComponent size={32} className="text-muted-foreground/40 mx-auto mb-2" strokeWidth={1} />
                           <p className="text-xs text-muted-foreground mb-3">
                             {activeFiltersCount > 0 
                               ? 'Không tìm thấy phù hợp' 
