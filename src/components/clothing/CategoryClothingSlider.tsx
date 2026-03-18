@@ -1,8 +1,9 @@
 import { useState } from 'react';
-import { Shirt, Square, Crown, Footprints, Glasses, Plus, ShoppingBag, Check, ExternalLink } from 'lucide-react';
+import { Plus, ShoppingBag, Check, ExternalLink } from 'lucide-react';
 import { ClothingItem, ClothingCategory } from '@/types/clothing';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
+import { categoryEmojis } from '@/utils/categoryEmojis';
 
 interface CategoryClothingSliderProps {
   clothing: ClothingItem[];
@@ -21,11 +22,11 @@ interface CategoryOption {
 }
 
 const categories: CategoryOption[] = [
-  { id: 'top', label: 'Áo', icon: <Shirt size={20} /> },
-  { id: 'bottom', label: 'Quần', icon: <Square size={20} /> },
-  { id: 'dress', label: 'Váy', icon: <Crown size={20} /> },
-  { id: 'shoes', label: 'Giày', icon: <Footprints size={20} /> },
-  { id: 'accessory', label: 'Phụ kiện', icon: <Glasses size={20} /> },
+  { id: 'top', label: 'Áo', icon: <span className="text-xl leading-none">{categoryEmojis.top}</span> },
+  { id: 'bottom', label: 'Quần', icon: <span className="text-xl leading-none">{categoryEmojis.bottom}</span> },
+  { id: 'dress', label: 'Váy', icon: <span className="text-xl leading-none">{categoryEmojis.dress}</span> },
+  { id: 'shoes', label: 'Giày', icon: <span className="text-xl leading-none">{categoryEmojis.shoes}</span> },
+  { id: 'accessory', label: 'Phụ kiện', icon: <span className="text-xl leading-none">{categoryEmojis.accessory}</span> },
 ];
 
 export const CategoryClothingSlider = ({

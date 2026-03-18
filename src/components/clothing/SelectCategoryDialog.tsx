@@ -1,9 +1,9 @@
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
-import { Shirt, Square, Crown, Footprints, Glasses } from 'lucide-react';
 import { ClothingCategory } from '@/types/clothing';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { cn } from '@/lib/utils';
+import { categoryEmojis } from '@/utils/categoryEmojis';
 
 interface SelectCategoryDialogProps {
   isOpen: boolean;
@@ -12,12 +12,12 @@ interface SelectCategoryDialogProps {
   imageUrl?: string;
 }
 
-const categoryOptions: { id: ClothingCategory; icon: React.ElementType; labelKey: string }[] = [
-  { id: 'top', icon: Shirt, labelKey: 'slot_top' },
-  { id: 'bottom', icon: Square, labelKey: 'slot_bottom' },
-  { id: 'dress', icon: Crown, labelKey: 'slot_dress' },
-  { id: 'shoes', icon: Footprints, labelKey: 'slot_shoes' },
-  { id: 'accessory', icon: Glasses, labelKey: 'slot_accessory' },
+const categoryOptions: { id: ClothingCategory; emoji: string; labelKey: string }[] = [
+  { id: 'top', emoji: categoryEmojis.top, labelKey: 'slot_top' },
+  { id: 'bottom', emoji: categoryEmojis.bottom, labelKey: 'slot_bottom' },
+  { id: 'dress', emoji: categoryEmojis.dress, labelKey: 'slot_dress' },
+  { id: 'shoes', emoji: categoryEmojis.shoes, labelKey: 'slot_shoes' },
+  { id: 'accessory', emoji: categoryEmojis.accessory, labelKey: 'slot_accessory' },
 ];
 
 export const SelectCategoryDialog = ({ 
@@ -59,7 +59,6 @@ export const SelectCategoryDialog = ({
         {/* Category options */}
         <div className="grid grid-cols-3 gap-3">
           {categoryOptions.map((option) => {
-            const IconComponent = option.icon;
             return (
               <button
                 key={option.id}
@@ -70,7 +69,7 @@ export const SelectCategoryDialog = ({
                   "active:scale-95"
                 )}
               >
-                <IconComponent size={28} className="text-primary" strokeWidth={1.5} />
+                <span className="text-3xl leading-none">{option.emoji}</span>
                 <span className="text-sm font-medium text-foreground">
                   {t(option.labelKey as any)}
                 </span>
