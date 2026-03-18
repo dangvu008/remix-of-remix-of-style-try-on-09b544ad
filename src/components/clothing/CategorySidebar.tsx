@@ -39,7 +39,6 @@ export const CategorySidebar = ({
       
       {/* Category buttons */}
       {categories.map((cat) => {
-        const Icon = cat.icon;
         const isActive = activeCategory === cat.id;
         
         return (
@@ -52,7 +51,7 @@ export const CategorySidebar = ({
               isActive && "scale-105"
             )}
           >
-            <Icon size={20} />
+            <span className="text-xl leading-none">{cat.emoji}</span>
             <span className="text-[10px]">{cat.label}</span>
           </Button>
         );

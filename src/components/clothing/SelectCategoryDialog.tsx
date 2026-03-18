@@ -59,7 +59,6 @@ export const SelectCategoryDialog = ({
         {/* Category options */}
         <div className="grid grid-cols-3 gap-3">
           {categoryOptions.map((option) => {
-            const IconComponent = option.icon;
             return (
               <button
                 key={option.id}
@@ -70,7 +69,7 @@ export const SelectCategoryDialog = ({
                   "active:scale-95"
                 )}
               >
-                <IconComponent size={28} className="text-primary" strokeWidth={1.5} />
+                <span className="text-3xl leading-none">{option.emoji}</span>
                 <span className="text-sm font-medium text-foreground">
                   {t(option.labelKey as any)}
                 </span>

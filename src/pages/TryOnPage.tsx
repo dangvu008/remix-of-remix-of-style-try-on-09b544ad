@@ -30,14 +30,16 @@ import { Input } from '@/components/ui/input';
 import { DotLottieReact } from '@lottiefiles/dotlottie-react';
 import { OutfitTransferMode } from '@/components/tryOn/OutfitTransferMode';
 
+import { categoryEmojis } from '@/utils/categoryEmojis';
+
 // Category definitions
-const categories: { id: ClothingCategory; icon: React.ElementType; label: string }[] = [
-  { id: 'top', icon: Shirt, label: 'Áo' },
-  { id: 'bottom', icon: Square, label: 'Quần' },
-  { id: 'dress', icon: Crown, label: 'Váy' },
-  { id: 'shoes', icon: Footprints, label: 'Giày' },
-  { id: 'accessory', icon: Glasses, label: 'Phụ kiện' },
-  { id: 'all', icon: MoreHorizontal, label: 'Khác' },
+const categories: { id: ClothingCategory; emoji: string; label: string }[] = [
+  { id: 'top', emoji: categoryEmojis.top, label: 'Áo' },
+  { id: 'bottom', emoji: categoryEmojis.bottom, label: 'Quần' },
+  { id: 'dress', emoji: categoryEmojis.dress, label: 'Váy' },
+  { id: 'shoes', emoji: categoryEmojis.shoes, label: 'Giày' },
+  { id: 'accessory', emoji: categoryEmojis.accessory, label: 'Phụ kiện' },
+  { id: 'all', emoji: categoryEmojis.all, label: 'Khác' },
 ];
 
 const BODY_IMAGE_STORAGE_KEY = 'tryon_body_image';

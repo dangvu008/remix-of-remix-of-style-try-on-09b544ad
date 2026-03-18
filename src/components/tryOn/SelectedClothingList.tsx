@@ -1,11 +1,12 @@
 import { ClothingItem, ClothingCategory } from '@/types/clothing';
-import { X, Sparkles, Filter, Plus, Shirt, Square, Crown, Footprints, Glasses, Upload } from 'lucide-react';
+import { X, Sparkles, Filter, Plus, Upload } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useState, useEffect, useRef, forwardRef } from 'react';
 import confetti from 'canvas-confetti';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { TranslationKey } from '@/i18n/translations';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
+import { categoryEmojis } from '@/utils/categoryEmojis';
 
 interface SelectedClothingListProps {
   items: ClothingItem[];
@@ -18,12 +19,12 @@ interface SelectedClothingListProps {
 
 type OutfitCategory = 'top' | 'bottom' | 'dress' | 'shoes' | 'accessory';
 
-const outfitSlots: { category: OutfitCategory; labelKey: TranslationKey; icon: React.ElementType }[] = [
-  { category: 'top', labelKey: 'slot_top', icon: Shirt },
-  { category: 'bottom', labelKey: 'slot_bottom', icon: Square },
-  { category: 'dress', labelKey: 'slot_dress', icon: Crown },
-  { category: 'shoes', labelKey: 'slot_shoes', icon: Footprints },
-  { category: 'accessory', labelKey: 'slot_accessory', icon: Glasses },
+const outfitSlots: { category: OutfitCategory; labelKey: TranslationKey; emoji: string }[] = [
+  { category: 'top', labelKey: 'slot_top', emoji: categoryEmojis.top },
+  { category: 'bottom', labelKey: 'slot_bottom', emoji: categoryEmojis.bottom },
+  { category: 'dress', labelKey: 'slot_dress', emoji: categoryEmojis.dress },
+  { category: 'shoes', labelKey: 'slot_shoes', emoji: categoryEmojis.shoes },
+  { category: 'accessory', labelKey: 'slot_accessory', emoji: categoryEmojis.accessory },
 ];
 
 // Common colors with their display names
