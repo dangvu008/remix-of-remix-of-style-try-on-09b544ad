@@ -104,8 +104,8 @@ OUTPUT: ONE photorealistic image of the TARGET PERSON in their original pose wea
     ];
 
     const models = [
+      "google/gemini-3.1-flash-image-preview",
       "google/gemini-3-pro-image-preview",
-      "google/gemini-2.5-flash-image-preview",
     ];
 
     for (let i = 0; i < models.length; i++) {
