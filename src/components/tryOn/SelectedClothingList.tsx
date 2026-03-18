@@ -291,7 +291,7 @@ export const SelectedClothingList = forwardRef<HTMLDivElement, SelectedClothingL
                         </div>
                       ) : (
                         <div className="w-full h-full flex flex-col items-center justify-center hover:bg-primary/5 transition-colors">
-                          <IconComponent size={22} className="text-muted-foreground/60 mb-1" strokeWidth={1.5} />
+                          <span className="text-xl leading-none mb-1">{slotEmoji}</span>
                           <Plus size={14} className="text-primary" />
                         </div>
                       )}
