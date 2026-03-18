@@ -403,7 +403,7 @@ export const SelectedClothingList = forwardRef<HTMLDivElement, SelectedClothingL
                     <div className="max-h-60 overflow-y-auto p-3">
                       {categoryClothing.length === 0 ? (
                         <div className="text-center py-6">
-                          <IconComponent size={32} className="text-muted-foreground/40 mx-auto mb-2" strokeWidth={1} />
+                          <span className="text-3xl leading-none mx-auto mb-2">{slotEmoji}</span>
                           <p className="text-xs text-muted-foreground mb-3">
                             {activeFiltersCount > 0 
                               ? 'Không tìm thấy phù hợp' 
