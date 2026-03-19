@@ -1,9 +1,10 @@
 import { useState, useRef } from 'react';
-import { Upload, ImagePlus, Sparkles, X, RotateCcw, Save, Share2, Camera, AlertTriangle, ChevronRight } from 'lucide-react';
+import { Upload, ImagePlus, Sparkles, X, RotateCcw, Save, Share2, Camera, AlertTriangle, ChevronRight, Crop } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { AIProgressBar } from './AIProgressBar';
 import { LoginRequiredDialog } from '@/components/auth/LoginRequiredDialog';
 import { ShareOutfitDialog } from '@/components/outfit/ShareOutfitDialog';
+import { ImageCropDialog } from './ImageCropDialog';
 import { useAuth } from '@/contexts/AuthContext';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { useAITryOn } from '@/hooks/useAITryOn';
