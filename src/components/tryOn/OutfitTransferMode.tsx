@@ -391,6 +391,14 @@ export const OutfitTransferMode = () => {
 
           <div className="flex gap-2 pl-8">
             <Button
+              variant="default"
+              size="sm"
+              onClick={handleRecrop}
+              className="text-xs gap-1"
+            >
+              <Crop size={14} /> Cắt vùng ảnh
+            </Button>
+            <Button
               variant="outline"
               size="sm"
               onClick={() => modelInputRef.current?.click()}
