@@ -45,6 +45,8 @@ export const OutfitTransferMode = () => {
   const [isAnalyzing, setIsAnalyzing] = useState(false);
   const [modelAnalysis, setModelAnalysis] = useState<ImageAnalysis | null>(null);
   const [showWarning, setShowWarning] = useState(false);
+  const [rawModelImage, setRawModelImage] = useState<string | undefined>();
+  const [showCropDialog, setShowCropDialog] = useState(false);
 
   const bodyInputRef = useRef<HTMLInputElement>(null);
   const modelInputRef = useRef<HTMLInputElement>(null);
