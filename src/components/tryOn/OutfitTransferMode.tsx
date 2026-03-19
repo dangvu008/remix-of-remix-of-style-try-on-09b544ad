@@ -1,9 +1,10 @@
 import { useState, useRef } from 'react';
-import { Upload, ImagePlus, Sparkles, X, RotateCcw, Save, Share2, Camera, AlertTriangle, ChevronRight } from 'lucide-react';
+import { Upload, ImagePlus, Sparkles, X, RotateCcw, Save, Share2, Camera, AlertTriangle, ChevronRight, Crop } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { AIProgressBar } from './AIProgressBar';
 import { LoginRequiredDialog } from '@/components/auth/LoginRequiredDialog';
 import { ShareOutfitDialog } from '@/components/outfit/ShareOutfitDialog';
+import { ImageCropDialog } from './ImageCropDialog';
 import { useAuth } from '@/contexts/AuthContext';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { useAITryOn } from '@/hooks/useAITryOn';
@@ -44,6 +45,8 @@ export const OutfitTransferMode = () => {
   const [isAnalyzing, setIsAnalyzing] = useState(false);
   const [modelAnalysis, setModelAnalysis] = useState<ImageAnalysis | null>(null);
   const [showWarning, setShowWarning] = useState(false);
+  const [rawModelImage, setRawModelImage] = useState<string | undefined>();
+  const [showCropDialog, setShowCropDialog] = useState(false);
 
   const bodyInputRef = useRef<HTMLInputElement>(null);
   const modelInputRef = useRef<HTMLInputElement>(null);
@@ -58,19 +61,36 @@ export const OutfitTransferMode = () => {
     const reader = new FileReader();
     reader.onload = async (ev) => {
       const result = ev.target?.result as string;
-      setter(result);
-      if (storageKey) {
-        try { localStorage.setItem(storageKey, result); } catch {}
-      }
-      // Auto-analyze model image
       if (isModel) {
-        setModelAnalysis(null);
-        setShowWarning(false);
-        await analyzeModelImage(result);
+        // Open crop dialog first for model images
+        setRawModelImage(result);
+        setShowCropDialog(true);
+      } else {
+        setter(result);
+        if (storageKey) {
+          try { localStorage.setItem(storageKey, result); } catch {}
+        }
       }
     };
     reader.readAsDataURL(file);
     e.target.value = '';
+  };
+
+  const handleCropComplete = async (croppedImage: string) => {
+    setModelImage(croppedImage);
+    setShowCropDialog(false);
+    setRawModelImage(undefined);
+    setModelAnalysis(null);
+    setShowWarning(false);
+    await analyzeModelImage(croppedImage);
+  };
+
+  const handleRecrop = () => {
+    if (modelImage) {
+      // Use the original raw image if available, otherwise the current model image
+      setRawModelImage(rawModelImage || modelImage);
+      setShowCropDialog(true);
+    }
   };
 
   const analyzeModelImage = async (imageData: string) => {
@@ -253,9 +273,16 @@ export const OutfitTransferMode = () => {
             {modelImage ? (
               <div className="relative w-full h-full group">
                 <img src={modelImage} alt="Model" className="w-full h-full object-cover" />
-                <div className="absolute inset-0 bg-black/0 group-hover:bg-black/30 transition-colors flex items-center justify-center">
-                  <Camera size={24} className="text-white opacity-0 group-hover:opacity-100 transition-opacity" />
+                <div className="absolute inset-0 bg-black/0 group-hover:bg-black/30 transition-colors flex items-center justify-center gap-2">
+                  <Camera size={20} className="text-white opacity-0 group-hover:opacity-100 transition-opacity" />
                 </div>
+                {/* Re-crop button */}
+                <button
+                  onClick={(e) => { e.stopPropagation(); handleRecrop(); }}
+                  className="absolute bottom-2 left-2 px-2 py-1 rounded-lg bg-black/60 backdrop-blur-sm text-white text-[10px] font-medium flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity hover:bg-black/80"
+                >
+                  <Crop size={12} /> Cắt lại
+                </button>
                 {isAnalyzing && (
                   <div className="absolute inset-0 bg-black/40 backdrop-blur-sm flex items-center justify-center">
                     <div className="text-center space-y-2">
@@ -364,6 +391,14 @@ export const OutfitTransferMode = () => {
 
           <div className="flex gap-2 pl-8">
             <Button
+              variant="default"
+              size="sm"
+              onClick={handleRecrop}
+              className="text-xs gap-1"
+            >
+              <Crop size={14} /> Cắt vùng ảnh
+            </Button>
+            <Button
               variant="outline"
               size="sm"
               onClick={() => modelInputRef.current?.click()}
@@ -395,6 +430,18 @@ export const OutfitTransferMode = () => {
       </Button>
 
       <LoginRequiredDialog isOpen={showLoginDialog} onClose={() => setShowLoginDialog(false)} />
+
+      {/* Crop dialog for model image */}
+      {rawModelImage && (
+        <ImageCropDialog
+          isOpen={showCropDialog}
+          onClose={() => { setShowCropDialog(false); setRawModelImage(undefined); }}
+          imageSrc={rawModelImage}
+          onCropComplete={handleCropComplete}
+          title="Chọn vùng người mẫu"
+          description="Kéo để chọn vùng chứa người mẫu bạn muốn copy outfit. Cắt bỏ phần text, banner hoặc người thừa."
+        />
+      )}
     </div>
   );
 };
