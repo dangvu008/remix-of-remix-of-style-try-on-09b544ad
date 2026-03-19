@@ -1,5 +1,5 @@
 import { useState, useRef } from 'react';
-import { Upload, ImagePlus, Sparkles, X, RotateCcw, Save, Share2, Camera } from 'lucide-react';
+import { Upload, ImagePlus, Sparkles, X, RotateCcw, Save, Share2, Camera, AlertTriangle, ChevronRight } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { AIProgressBar } from './AIProgressBar';
 import { LoginRequiredDialog } from '@/components/auth/LoginRequiredDialog';
@@ -12,6 +12,16 @@ import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
 
 const BODY_IMAGE_STORAGE_KEY = 'tryon_body_image';
+
+interface ImageAnalysis {
+  suitable: boolean;
+  reason?: string;
+  peopleCount: number;
+  hasTextOverlay: boolean;
+  hasComplexBackground: boolean;
+  isBannerOrAd: boolean;
+  suggestions: string[];
+}
 
 export const OutfitTransferMode = () => {
   const { t } = useLanguage();
@@ -31,26 +41,63 @@ export const OutfitTransferMode = () => {
   const [isResultSaved, setIsResultSaved] = useState(false);
   const [showLoginDialog, setShowLoginDialog] = useState(false);
   const [showShareDialog, setShowShareDialog] = useState(false);
+  const [isAnalyzing, setIsAnalyzing] = useState(false);
+  const [modelAnalysis, setModelAnalysis] = useState<ImageAnalysis | null>(null);
+  const [showWarning, setShowWarning] = useState(false);
 
   const bodyInputRef = useRef<HTMLInputElement>(null);
   const modelInputRef = useRef<HTMLInputElement>(null);
 
   const handleImageUpload = (
     setter: (v: string) => void,
-    storageKey?: string
+    storageKey?: string,
+    isModel?: boolean
   ) => (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
     const reader = new FileReader();
-    reader.onload = (ev) => {
+    reader.onload = async (ev) => {
       const result = ev.target?.result as string;
       setter(result);
       if (storageKey) {
         try { localStorage.setItem(storageKey, result); } catch {}
       }
+      // Auto-analyze model image
+      if (isModel) {
+        setModelAnalysis(null);
+        setShowWarning(false);
+        await analyzeModelImage(result);
+      }
     };
     reader.readAsDataURL(file);
     e.target.value = '';
+  };
+
+  const analyzeModelImage = async (imageData: string) => {
+    setIsAnalyzing(true);
+    try {
+      const { supabase } = await import('@/integrations/supabase/client');
+      const { data, error } = await supabase.functions.invoke('analyze-model-image', {
+        body: { imageData },
+      });
+
+      if (error) {
+        console.error('Analysis error:', error);
+        setModelAnalysis(null);
+        return;
+      }
+
+      const analysis = data as ImageAnalysis;
+      setModelAnalysis(analysis);
+
+      if (!analysis.suitable) {
+        setShowWarning(true);
+      }
+    } catch (err) {
+      console.error('Analysis failed:', err);
+    } finally {
+      setIsAnalyzing(false);
+    }
   };
 
   const handleTransfer = async () => {
@@ -63,6 +110,12 @@ export const OutfitTransferMode = () => {
       return;
     }
 
+    // If analysis says not suitable and user hasn't dismissed warning, show it
+    if (modelAnalysis && !modelAnalysis.suitable && showWarning) {
+      return; // Warning is already showing, user needs to dismiss or proceed
+    }
+
+    setShowWarning(false);
     updateProgress('compressing', 5, 'Đang nén hình ảnh...');
     const { compressImageForAI } = await import('@/utils/imageCompression');
 
@@ -89,9 +142,20 @@ export const OutfitTransferMode = () => {
     }
   };
 
+  const handleForceTransfer = async () => {
+    setShowWarning(false);
+    setModelAnalysis(prev => prev ? { ...prev, suitable: true } : null);
+    // Small delay then trigger transfer
+    setTimeout(() => {
+      handleTransfer();
+    }, 100);
+  };
+
   const handleReset = () => {
     setResultImage(null);
     setIsResultSaved(false);
+    setModelAnalysis(null);
+    setShowWarning(false);
     clearResult();
   };
 
@@ -180,7 +244,9 @@ export const OutfitTransferMode = () => {
             className={cn(
               "aspect-[3/4] rounded-2xl border-2 border-dashed cursor-pointer transition-all duration-300 overflow-hidden flex items-center justify-center",
               modelImage
-                ? "border-primary/50 hover:border-primary"
+                ? modelAnalysis && !modelAnalysis.suitable
+                  ? "border-destructive/50 hover:border-destructive"
+                  : "border-primary/50 hover:border-primary"
                 : "border-border hover:border-primary/50 bg-muted/30"
             )}
           >
@@ -190,6 +256,28 @@ export const OutfitTransferMode = () => {
                 <div className="absolute inset-0 bg-black/0 group-hover:bg-black/30 transition-colors flex items-center justify-center">
                   <Camera size={24} className="text-white opacity-0 group-hover:opacity-100 transition-opacity" />
                 </div>
+                {isAnalyzing && (
+                  <div className="absolute inset-0 bg-black/40 backdrop-blur-sm flex items-center justify-center">
+                    <div className="text-center space-y-2">
+                      <div className="w-6 h-6 border-2 border-white border-t-transparent rounded-full animate-spin mx-auto" />
+                      <p className="text-xs text-white font-medium">Đang phân tích...</p>
+                    </div>
+                  </div>
+                )}
+                {modelAnalysis && !modelAnalysis.suitable && !isAnalyzing && (
+                  <div className="absolute top-2 right-2">
+                    <div className="w-6 h-6 rounded-full bg-destructive flex items-center justify-center">
+                      <AlertTriangle size={14} className="text-destructive-foreground" />
+                    </div>
+                  </div>
+                )}
+                {modelAnalysis && modelAnalysis.suitable && !isAnalyzing && (
+                  <div className="absolute top-2 right-2">
+                    <div className="w-6 h-6 rounded-full bg-green-500 flex items-center justify-center">
+                      <span className="text-white text-xs">✓</span>
+                    </div>
+                  </div>
+                )}
               </div>
             ) : (
               <div className="text-center space-y-2 p-4">
@@ -198,7 +286,7 @@ export const OutfitTransferMode = () => {
               </div>
             )}
           </div>
-          <input ref={modelInputRef} type="file" accept="image/*" className="hidden" onChange={handleImageUpload(setModelImage)} />
+          <input ref={modelInputRef} type="file" accept="image/*" className="hidden" onChange={handleImageUpload(setModelImage, undefined, true)} />
         </div>
 
         {/* Body image */}
@@ -233,22 +321,83 @@ export const OutfitTransferMode = () => {
         </div>
       </div>
 
+      {/* Warning banner for unsuitable images */}
+      {showWarning && modelAnalysis && !modelAnalysis.suitable && (
+        <div className="rounded-xl border border-destructive/30 bg-destructive/5 p-4 space-y-3 animate-fade-in">
+          <div className="flex items-start gap-3">
+            <AlertTriangle size={20} className="text-destructive shrink-0 mt-0.5" />
+            <div className="space-y-1 flex-1">
+              <p className="text-sm font-medium text-foreground">
+                Ảnh có thể không phù hợp
+              </p>
+              {modelAnalysis.reason && (
+                <p className="text-xs text-muted-foreground">{modelAnalysis.reason}</p>
+              )}
+              {modelAnalysis.isBannerOrAd && (
+                <p className="text-xs text-muted-foreground">
+                  📢 Đây có vẻ là ảnh quảng cáo/banner
+                </p>
+              )}
+              {modelAnalysis.peopleCount > 1 && (
+                <p className="text-xs text-muted-foreground">
+                  👥 Phát hiện {modelAnalysis.peopleCount} người trong ảnh
+                </p>
+              )}
+              {modelAnalysis.hasTextOverlay && (
+                <p className="text-xs text-muted-foreground">
+                  📝 Ảnh có chữ/watermark phủ lên
+                </p>
+              )}
+            </div>
+          </div>
+
+          {modelAnalysis.suggestions && modelAnalysis.suggestions.length > 0 && (
+            <div className="space-y-1 pl-8">
+              <p className="text-xs font-medium text-foreground">Gợi ý:</p>
+              {modelAnalysis.suggestions.map((s, i) => (
+                <p key={i} className="text-xs text-muted-foreground flex items-start gap-1">
+                  <span>•</span> {s}
+                </p>
+              ))}
+            </div>
+          )}
+
+          <div className="flex gap-2 pl-8">
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => modelInputRef.current?.click()}
+              className="text-xs"
+            >
+              Chọn ảnh khác
+            </Button>
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={handleForceTransfer}
+              className="text-xs text-muted-foreground"
+            >
+              Vẫn tiếp tục <ChevronRight size={14} />
+            </Button>
+          </div>
+        </div>
+      )}
+
       {/* Transfer button */}
       <Button
         onClick={handleTransfer}
-        disabled={!bodyImage || !modelImage || isProcessing}
+        disabled={!bodyImage || !modelImage || isProcessing || isAnalyzing}
         className="w-full h-12 text-base gap-2"
         variant="default"
       >
         <Sparkles size={20} />
-        Thử outfit này
+        {isAnalyzing ? 'Đang phân tích ảnh...' : 'Thử outfit này'}
       </Button>
 
       <LoginRequiredDialog isOpen={showLoginDialog} onClose={() => setShowLoginDialog(false)} />
     </div>
   );
 };
-
 // Custom hook for outfit transfer AI call
 function useOutfitTransferAI() {
   const { isProcessing, progress, updateProgress, cancelProcessing, clearResult } = useAITryOn();
