@@ -61,19 +61,36 @@ export const OutfitTransferMode = () => {
     const reader = new FileReader();
     reader.onload = async (ev) => {
       const result = ev.target?.result as string;
-      setter(result);
-      if (storageKey) {
-        try { localStorage.setItem(storageKey, result); } catch {}
-      }
-      // Auto-analyze model image
       if (isModel) {
-        setModelAnalysis(null);
-        setShowWarning(false);
-        await analyzeModelImage(result);
+        // Open crop dialog first for model images
+        setRawModelImage(result);
+        setShowCropDialog(true);
+      } else {
+        setter(result);
+        if (storageKey) {
+          try { localStorage.setItem(storageKey, result); } catch {}
+        }
       }
     };
     reader.readAsDataURL(file);
     e.target.value = '';
+  };
+
+  const handleCropComplete = async (croppedImage: string) => {
+    setModelImage(croppedImage);
+    setShowCropDialog(false);
+    setRawModelImage(undefined);
+    setModelAnalysis(null);
+    setShowWarning(false);
+    await analyzeModelImage(croppedImage);
+  };
+
+  const handleRecrop = () => {
+    if (modelImage) {
+      // Use the original raw image if available, otherwise the current model image
+      setRawModelImage(rawModelImage || modelImage);
+      setShowCropDialog(true);
+    }
   };
 
   const analyzeModelImage = async (imageData: string) => {
