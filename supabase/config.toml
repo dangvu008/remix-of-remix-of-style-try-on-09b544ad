@@ -11,3 +11,9 @@ verify_jwt = false
 
 [functions.edit-try-on-result]
 verify_jwt = false
+
+[functions.analyze-model-image]
+verify_jwt = false
+
+[functions.outfit-transfer]
+verify_jwt = false
