@@ -273,9 +273,16 @@ export const OutfitTransferMode = () => {
             {modelImage ? (
               <div className="relative w-full h-full group">
                 <img src={modelImage} alt="Model" className="w-full h-full object-cover" />
-                <div className="absolute inset-0 bg-black/0 group-hover:bg-black/30 transition-colors flex items-center justify-center">
-                  <Camera size={24} className="text-white opacity-0 group-hover:opacity-100 transition-opacity" />
+                <div className="absolute inset-0 bg-black/0 group-hover:bg-black/30 transition-colors flex items-center justify-center gap-2">
+                  <Camera size={20} className="text-white opacity-0 group-hover:opacity-100 transition-opacity" />
                 </div>
+                {/* Re-crop button */}
+                <button
+                  onClick={(e) => { e.stopPropagation(); handleRecrop(); }}
+                  className="absolute bottom-2 left-2 px-2 py-1 rounded-lg bg-black/60 backdrop-blur-sm text-white text-[10px] font-medium flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity hover:bg-black/80"
+                >
+                  <Crop size={12} /> Cắt lại
+                </button>
                 {isAnalyzing && (
                   <div className="absolute inset-0 bg-black/40 backdrop-blur-sm flex items-center justify-center">
                     <div className="text-center space-y-2">
