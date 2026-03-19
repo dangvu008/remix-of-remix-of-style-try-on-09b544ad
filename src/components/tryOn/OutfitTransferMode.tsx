@@ -422,6 +422,18 @@ export const OutfitTransferMode = () => {
       </Button>
 
       <LoginRequiredDialog isOpen={showLoginDialog} onClose={() => setShowLoginDialog(false)} />
+
+      {/* Crop dialog for model image */}
+      {rawModelImage && (
+        <ImageCropDialog
+          isOpen={showCropDialog}
+          onClose={() => { setShowCropDialog(false); setRawModelImage(undefined); }}
+          imageSrc={rawModelImage}
+          onCropComplete={handleCropComplete}
+          title="Chọn vùng người mẫu"
+          description="Kéo để chọn vùng chứa người mẫu bạn muốn copy outfit. Cắt bỏ phần text, banner hoặc người thừa."
+        />
+      )}
     </div>
   );
 };
