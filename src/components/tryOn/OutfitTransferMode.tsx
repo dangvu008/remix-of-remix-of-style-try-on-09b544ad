@@ -1,5 +1,5 @@
-import { useState, useRef } from 'react';
-import { Upload, ImagePlus, Sparkles, X, RotateCcw, Save, Share2, Camera, AlertTriangle, ChevronRight, Crop } from 'lucide-react';
+import { useState, useRef, useEffect, useCallback } from 'react';
+import { Upload, ImagePlus, Sparkles, X, RotateCcw, Save, Share2, Camera, AlertTriangle, ChevronRight, Crop, Clipboard } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { AIProgressBar } from './AIProgressBar';
 import { LoginRequiredDialog } from '@/components/auth/LoginRequiredDialog';
