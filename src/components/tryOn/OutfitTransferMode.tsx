@@ -425,10 +425,23 @@ export const OutfitTransferMode = () => {
                   </div>
                 )}
               </div>
-            ) : (
+            ) : isDraggingModel ? (
               <div className="text-center space-y-2 p-4">
-                <ImagePlus size={32} className="mx-auto text-muted-foreground/50" />
+                <ImagePlus size={32} className="mx-auto text-primary animate-pulse" />
+                <p className="text-xs text-primary font-medium">Thả ảnh vào đây</p>
+              </div>
+            ) : (
+              <div className="text-center space-y-2 p-3">
+                <ImagePlus size={28} className="mx-auto text-muted-foreground/50" />
                 <p className="text-xs text-muted-foreground">Ảnh mặc outfit</p>
+                <div className="flex flex-col gap-1 mt-1">
+                  <span className="text-[10px] text-muted-foreground/60 flex items-center justify-center gap-1">
+                    <Clipboard size={10} /> Ctrl+V dán ảnh
+                  </span>
+                  <span className="text-[10px] text-muted-foreground/60">
+                    hoặc kéo thả từ web
+                  </span>
+                </div>
               </div>
             )}
           </div>
