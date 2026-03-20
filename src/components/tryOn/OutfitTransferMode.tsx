@@ -375,13 +375,18 @@ export const OutfitTransferMode = () => {
           </label>
           <div
             onClick={() => modelInputRef.current?.click()}
+            onDragOver={(e) => handleDragOver(e, 'model')}
+            onDragLeave={(e) => handleDragLeave(e, 'model')}
+            onDrop={(e) => handleDrop(e, 'model')}
             className={cn(
               "aspect-[3/4] rounded-2xl border-2 border-dashed cursor-pointer transition-all duration-300 overflow-hidden flex items-center justify-center",
-              modelImage
-                ? modelAnalysis && !modelAnalysis.suitable
-                  ? "border-destructive/50 hover:border-destructive"
-                  : "border-primary/50 hover:border-primary"
-                : "border-border hover:border-primary/50 bg-muted/30"
+              isDraggingModel
+                ? "border-primary bg-primary/10 scale-[1.02]"
+                : modelImage
+                  ? modelAnalysis && !modelAnalysis.suitable
+                    ? "border-destructive/50 hover:border-destructive"
+                    : "border-primary/50 hover:border-primary"
+                  : "border-border hover:border-primary/50 bg-muted/30"
             )}
           >
             {modelImage ? (
