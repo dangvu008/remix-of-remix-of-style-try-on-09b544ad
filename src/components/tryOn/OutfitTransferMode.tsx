@@ -93,6 +93,120 @@ export const OutfitTransferMode = () => {
     }
   };
 
+  // Process image from File (shared by paste, drop, upload)
+  const processModelFile = useCallback((file: File) => {
+    const reader = new FileReader();
+    reader.onload = (ev) => {
+      const result = ev.target?.result as string;
+      setRawModelImage(result);
+      setShowCropDialog(true);
+    };
+    reader.readAsDataURL(file);
+  }, []);
+
+  // Clipboard paste handler (Ctrl+V / Cmd+V)
+  useEffect(() => {
+    const handlePaste = (e: ClipboardEvent) => {
+      // Only handle if not in result/processing view
+      if (resultImage || isProcessing) return;
+
+      const items = e.clipboardData?.items;
+      if (!items) return;
+
+      for (const item of Array.from(items)) {
+        if (item.type.startsWith('image/')) {
+          e.preventDefault();
+          const file = item.getAsFile();
+          if (file) {
+            toast.info('Đã dán ảnh từ clipboard');
+            processModelFile(file);
+          }
+          return;
+        }
+      }
+    };
+
+    document.addEventListener('paste', handlePaste);
+    return () => document.removeEventListener('paste', handlePaste);
+  }, [resultImage, isProcessing, processModelFile]);
+
+  // Drag-and-drop state
+  const [isDraggingModel, setIsDraggingModel] = useState(false);
+  const [isDraggingBody, setIsDraggingBody] = useState(false);
+
+  const handleDragOver = (e: React.DragEvent, type: 'model' | 'body') => {
+    e.preventDefault();
+    e.stopPropagation();
+    if (type === 'model') setIsDraggingModel(true);
+    else setIsDraggingBody(true);
+  };
+
+  const handleDragLeave = (e: React.DragEvent, type: 'model' | 'body') => {
+    e.preventDefault();
+    e.stopPropagation();
+    if (type === 'model') setIsDraggingModel(false);
+    else setIsDraggingBody(false);
+  };
+
+  const handleDrop = (e: React.DragEvent, type: 'model' | 'body') => {
+    e.preventDefault();
+    e.stopPropagation();
+    setIsDraggingModel(false);
+    setIsDraggingBody(false);
+
+    // Check for files first (dragged from desktop or another tab)
+    const files = e.dataTransfer.files;
+    if (files.length > 0 && files[0].type.startsWith('image/')) {
+      if (type === 'model') {
+        processModelFile(files[0]);
+      } else {
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          const result = ev.target?.result as string;
+          setBodyImage(result);
+          try { localStorage.setItem(BODY_IMAGE_STORAGE_KEY, result); } catch {}
+        };
+        reader.readAsDataURL(files[0]);
+      }
+      toast.info('Đã nhận ảnh kéo thả');
+      return;
+    }
+
+    // Check for image URL from browser drag
+    const html = e.dataTransfer.getData('text/html');
+    const imgMatch = html?.match(/<img[^>]+src="([^"]+)"/);
+    if (imgMatch?.[1]) {
+      const imgUrl = imgMatch[1];
+      // Load from URL via canvas to get base64
+      const img = new Image();
+      img.crossOrigin = 'anonymous';
+      img.onload = () => {
+        const canvas = document.createElement('canvas');
+        canvas.width = img.naturalWidth;
+        canvas.height = img.naturalHeight;
+        canvas.getContext('2d')?.drawImage(img, 0, 0);
+        try {
+          const dataUrl = canvas.toDataURL('image/jpeg', 0.92);
+          if (type === 'model') {
+            setRawModelImage(dataUrl);
+            setShowCropDialog(true);
+          } else {
+            setBodyImage(dataUrl);
+            try { localStorage.setItem(BODY_IMAGE_STORAGE_KEY, dataUrl); } catch {}
+          }
+          toast.info('Đã nhận ảnh kéo thả');
+        } catch {
+          toast.error('Không thể tải ảnh này (CORS). Hãy thử copy & paste thay vì kéo thả.');
+        }
+      };
+      img.onerror = () => {
+        toast.error('Không thể tải ảnh. Hãy thử lưu ảnh về máy rồi upload.');
+      };
+      img.src = imgUrl;
+      return;
+    }
+  };
+
   const analyzeModelImage = async (imageData: string) => {
     setIsAnalyzing(true);
     try {
