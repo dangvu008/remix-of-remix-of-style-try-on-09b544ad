@@ -3,7 +3,8 @@ import ReactCrop, { type Crop, type PixelCrop } from 'react-image-crop';
 import 'react-image-crop/dist/ReactCrop.css';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
-import { Crop as CropIcon, RotateCcw, Check } from 'lucide-react';
+import { Slider } from '@/components/ui/slider';
+import { Crop as CropIcon, RotateCcw, Check, ZoomIn, ZoomOut } from 'lucide-react';
 
 interface ImageCropDialogProps {
   isOpen: boolean;
@@ -16,11 +17,16 @@ interface ImageCropDialogProps {
 
 function getCroppedCanvas(
   image: HTMLImageElement,
-  crop: PixelCrop
+  crop: PixelCrop,
+  zoom: number
 ): string {
   const canvas = document.createElement('canvas');
-  const scaleX = image.naturalWidth / image.width;
-  const scaleY = image.naturalHeight / image.height;
+  const naturalW = image.naturalWidth;
+  const naturalH = image.naturalHeight;
+  const displayW = image.width / zoom;
+  const displayH = image.height / zoom;
+  const scaleX = naturalW / displayW;
+  const scaleY = naturalH / displayH;
 
   canvas.width = crop.width * scaleX;
   canvas.height = crop.height * scaleY;
@@ -53,10 +59,10 @@ export const ImageCropDialog = ({
 }: ImageCropDialogProps) => {
   const [crop, setCrop] = useState<Crop>();
   const [completedCrop, setCompletedCrop] = useState<PixelCrop>();
+  const [zoom, setZoom] = useState(1);
   const imgRef = useRef<HTMLImageElement>(null);
 
   const handleImageLoad = useCallback(() => {
-    // Set initial crop to center 60% of image
     const img = imgRef.current;
     if (!img) return;
     
@@ -65,25 +71,17 @@ export const ImageCropDialog = ({
     const x = (100 - width) / 2;
     const y = (100 - height) / 2;
 
-    const initialCrop: Crop = {
-      unit: '%',
-      x,
-      y,
-      width,
-      height,
-    };
-    setCrop(initialCrop);
+    setCrop({ unit: '%', x, y, width, height });
   }, []);
 
   const handleConfirm = () => {
     if (!completedCrop || !imgRef.current) {
-      // No crop = use full image
       onCropComplete(imageSrc);
       onClose();
       return;
     }
 
-    const croppedImage = getCroppedCanvas(imgRef.current, completedCrop);
+    const croppedImage = getCroppedCanvas(imgRef.current, completedCrop, zoom);
     if (croppedImage) {
       onCropComplete(croppedImage);
     } else {
@@ -95,6 +93,7 @@ export const ImageCropDialog = ({
   const handleReset = () => {
     setCrop(undefined);
     setCompletedCrop(undefined);
+    setZoom(1);
   };
 
   const handleUseFullImage = () => {
@@ -125,34 +124,40 @@ export const ImageCropDialog = ({
               src={imageSrc}
               alt="Crop preview"
               onLoad={handleImageLoad}
-              className="max-h-[55vh] w-auto object-contain"
+              className="w-auto object-contain origin-top-left"
+              style={{
+                maxHeight: `${55 * zoom}vh`,
+                transform: `scale(${zoom})`,
+                transformOrigin: 'top left',
+              }}
               crossOrigin="anonymous"
             />
           </ReactCrop>
         </div>
 
-        <div className="flex gap-2 pt-2">
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={handleUseFullImage}
-            className="flex-1 text-xs"
-          >
+        {/* Zoom controls */}
+        <div className="flex items-center gap-3 px-1">
+          <ZoomOut size={16} className="text-muted-foreground shrink-0" />
+          <Slider
+            value={[zoom]}
+            onValueChange={([v]) => setZoom(v)}
+            min={1}
+            max={3}
+            step={0.1}
+            className="flex-1"
+          />
+          <ZoomIn size={16} className="text-muted-foreground shrink-0" />
+          <span className="text-xs text-muted-foreground w-10 text-right">{Math.round(zoom * 100)}%</span>
+        </div>
+
+        <div className="flex gap-2 pt-1">
+          <Button variant="outline" size="sm" onClick={handleUseFullImage} className="flex-1 text-xs">
             Dùng toàn bộ ảnh
           </Button>
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={handleReset}
-            className="text-xs"
-          >
+          <Button variant="outline" size="sm" onClick={handleReset} className="text-xs">
             <RotateCcw size={14} />
           </Button>
-          <Button
-            size="sm"
-            onClick={handleConfirm}
-            className="flex-1 text-xs gap-1"
-          >
+          <Button size="sm" onClick={handleConfirm} className="flex-1 text-xs gap-1">
             <Check size={14} />
             Xác nhận
           </Button>
