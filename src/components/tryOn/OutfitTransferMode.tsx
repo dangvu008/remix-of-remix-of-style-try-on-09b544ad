@@ -1,5 +1,5 @@
-import { useState, useRef } from 'react';
-import { Upload, ImagePlus, Sparkles, X, RotateCcw, Save, Share2, Camera, AlertTriangle, ChevronRight, Crop } from 'lucide-react';
+import { useState, useRef, useEffect, useCallback } from 'react';
+import { Upload, ImagePlus, Sparkles, X, RotateCcw, Save, Share2, Camera, AlertTriangle, ChevronRight, Crop, Clipboard } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { AIProgressBar } from './AIProgressBar';
 import { LoginRequiredDialog } from '@/components/auth/LoginRequiredDialog';
@@ -90,6 +90,120 @@ export const OutfitTransferMode = () => {
       // Use the original raw image if available, otherwise the current model image
       setRawModelImage(rawModelImage || modelImage);
       setShowCropDialog(true);
+    }
+  };
+
+  // Process image from File (shared by paste, drop, upload)
+  const processModelFile = useCallback((file: File) => {
+    const reader = new FileReader();
+    reader.onload = (ev) => {
+      const result = ev.target?.result as string;
+      setRawModelImage(result);
+      setShowCropDialog(true);
+    };
+    reader.readAsDataURL(file);
+  }, []);
+
+  // Clipboard paste handler (Ctrl+V / Cmd+V)
+  useEffect(() => {
+    const handlePaste = (e: ClipboardEvent) => {
+      // Only handle if not in result/processing view
+      if (resultImage || isProcessing) return;
+
+      const items = e.clipboardData?.items;
+      if (!items) return;
+
+      for (const item of Array.from(items)) {
+        if (item.type.startsWith('image/')) {
+          e.preventDefault();
+          const file = item.getAsFile();
+          if (file) {
+            toast.info('Đã dán ảnh từ clipboard');
+            processModelFile(file);
+          }
+          return;
+        }
+      }
+    };
+
+    document.addEventListener('paste', handlePaste);
+    return () => document.removeEventListener('paste', handlePaste);
+  }, [resultImage, isProcessing, processModelFile]);
+
+  // Drag-and-drop state
+  const [isDraggingModel, setIsDraggingModel] = useState(false);
+  const [isDraggingBody, setIsDraggingBody] = useState(false);
+
+  const handleDragOver = (e: React.DragEvent, type: 'model' | 'body') => {
+    e.preventDefault();
+    e.stopPropagation();
+    if (type === 'model') setIsDraggingModel(true);
+    else setIsDraggingBody(true);
+  };
+
+  const handleDragLeave = (e: React.DragEvent, type: 'model' | 'body') => {
+    e.preventDefault();
+    e.stopPropagation();
+    if (type === 'model') setIsDraggingModel(false);
+    else setIsDraggingBody(false);
+  };
+
+  const handleDrop = (e: React.DragEvent, type: 'model' | 'body') => {
+    e.preventDefault();
+    e.stopPropagation();
+    setIsDraggingModel(false);
+    setIsDraggingBody(false);
+
+    // Check for files first (dragged from desktop or another tab)
+    const files = e.dataTransfer.files;
+    if (files.length > 0 && files[0].type.startsWith('image/')) {
+      if (type === 'model') {
+        processModelFile(files[0]);
+      } else {
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          const result = ev.target?.result as string;
+          setBodyImage(result);
+          try { localStorage.setItem(BODY_IMAGE_STORAGE_KEY, result); } catch {}
+        };
+        reader.readAsDataURL(files[0]);
+      }
+      toast.info('Đã nhận ảnh kéo thả');
+      return;
+    }
+
+    // Check for image URL from browser drag
+    const html = e.dataTransfer.getData('text/html');
+    const imgMatch = html?.match(/<img[^>]+src="([^"]+)"/);
+    if (imgMatch?.[1]) {
+      const imgUrl = imgMatch[1];
+      // Load from URL via canvas to get base64
+      const img = new Image();
+      img.crossOrigin = 'anonymous';
+      img.onload = () => {
+        const canvas = document.createElement('canvas');
+        canvas.width = img.naturalWidth;
+        canvas.height = img.naturalHeight;
+        canvas.getContext('2d')?.drawImage(img, 0, 0);
+        try {
+          const dataUrl = canvas.toDataURL('image/jpeg', 0.92);
+          if (type === 'model') {
+            setRawModelImage(dataUrl);
+            setShowCropDialog(true);
+          } else {
+            setBodyImage(dataUrl);
+            try { localStorage.setItem(BODY_IMAGE_STORAGE_KEY, dataUrl); } catch {}
+          }
+          toast.info('Đã nhận ảnh kéo thả');
+        } catch {
+          toast.error('Không thể tải ảnh này (CORS). Hãy thử copy & paste thay vì kéo thả.');
+        }
+      };
+      img.onerror = () => {
+        toast.error('Không thể tải ảnh. Hãy thử lưu ảnh về máy rồi upload.');
+      };
+      img.src = imgUrl;
+      return;
     }
   };
 
@@ -261,13 +375,18 @@ export const OutfitTransferMode = () => {
           </label>
           <div
             onClick={() => modelInputRef.current?.click()}
+            onDragOver={(e) => handleDragOver(e, 'model')}
+            onDragLeave={(e) => handleDragLeave(e, 'model')}
+            onDrop={(e) => handleDrop(e, 'model')}
             className={cn(
               "aspect-[3/4] rounded-2xl border-2 border-dashed cursor-pointer transition-all duration-300 overflow-hidden flex items-center justify-center",
-              modelImage
-                ? modelAnalysis && !modelAnalysis.suitable
-                  ? "border-destructive/50 hover:border-destructive"
-                  : "border-primary/50 hover:border-primary"
-                : "border-border hover:border-primary/50 bg-muted/30"
+              isDraggingModel
+                ? "border-primary bg-primary/10 scale-[1.02]"
+                : modelImage
+                  ? modelAnalysis && !modelAnalysis.suitable
+                    ? "border-destructive/50 hover:border-destructive"
+                    : "border-primary/50 hover:border-primary"
+                  : "border-border hover:border-primary/50 bg-muted/30"
             )}
           >
             {modelImage ? (
@@ -306,10 +425,23 @@ export const OutfitTransferMode = () => {
                   </div>
                 )}
               </div>
-            ) : (
+            ) : isDraggingModel ? (
               <div className="text-center space-y-2 p-4">
-                <ImagePlus size={32} className="mx-auto text-muted-foreground/50" />
+                <ImagePlus size={32} className="mx-auto text-primary animate-pulse" />
+                <p className="text-xs text-primary font-medium">Thả ảnh vào đây</p>
+              </div>
+            ) : (
+              <div className="text-center space-y-2 p-3">
+                <ImagePlus size={28} className="mx-auto text-muted-foreground/50" />
                 <p className="text-xs text-muted-foreground">Ảnh mặc outfit</p>
+                <div className="flex flex-col gap-1 mt-1">
+                  <span className="text-[10px] text-muted-foreground/60 flex items-center justify-center gap-1">
+                    <Clipboard size={10} /> Ctrl+V dán ảnh
+                  </span>
+                  <span className="text-[10px] text-muted-foreground/60">
+                    hoặc kéo thả từ web
+                  </span>
+                </div>
               </div>
             )}
           </div>
@@ -323,11 +455,16 @@ export const OutfitTransferMode = () => {
           </label>
           <div
             onClick={() => bodyInputRef.current?.click()}
+            onDragOver={(e) => handleDragOver(e, 'body')}
+            onDragLeave={(e) => handleDragLeave(e, 'body')}
+            onDrop={(e) => handleDrop(e, 'body')}
             className={cn(
               "aspect-[3/4] rounded-2xl border-2 border-dashed cursor-pointer transition-all duration-300 overflow-hidden flex items-center justify-center",
-              bodyImage
-                ? "border-primary/50 hover:border-primary"
-                : "border-border hover:border-primary/50 bg-muted/30"
+              isDraggingBody
+                ? "border-primary bg-primary/10 scale-[1.02]"
+                : bodyImage
+                  ? "border-primary/50 hover:border-primary"
+                  : "border-border hover:border-primary/50 bg-muted/30"
             )}
           >
             {bodyImage ? (
