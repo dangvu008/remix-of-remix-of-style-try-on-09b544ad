@@ -17,16 +17,11 @@ interface ImageCropDialogProps {
 
 function getCroppedCanvas(
   image: HTMLImageElement,
-  crop: PixelCrop,
-  zoom: number
+  crop: PixelCrop
 ): string {
   const canvas = document.createElement('canvas');
-  const naturalW = image.naturalWidth;
-  const naturalH = image.naturalHeight;
-  const displayW = image.width / zoom;
-  const displayH = image.height / zoom;
-  const scaleX = naturalW / displayW;
-  const scaleY = naturalH / displayH;
+  const scaleX = image.naturalWidth / image.width;
+  const scaleY = image.naturalHeight / image.height;
 
   canvas.width = crop.width * scaleX;
   canvas.height = crop.height * scaleY;
