@@ -4,7 +4,7 @@ import 'react-image-crop/dist/ReactCrop.css';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Slider } from '@/components/ui/slider';
-import { Crop as CropIcon, RotateCcw, Check, ZoomIn, ZoomOut } from 'lucide-react';
+import { Crop as CropIcon, RotateCcw, Check, ZoomIn, ZoomOut, Move } from 'lucide-react';
 
 interface ImageCropDialogProps {
   isOpen: boolean;
@@ -50,12 +50,13 @@ export const ImageCropDialog = ({
   imageSrc,
   onCropComplete,
   title = 'Chọn vùng ảnh',
-  description = 'Kéo để chọn vùng chứa người mẫu bạn muốn copy outfit',
+  description = 'Nhấp đúp vào vùng muốn zoom, kéo để chọn vùng cắt',
 }: ImageCropDialogProps) => {
   const [crop, setCrop] = useState<Crop>();
   const [completedCrop, setCompletedCrop] = useState<PixelCrop>();
   const [zoom, setZoom] = useState(1);
   const imgRef = useRef<HTMLImageElement>(null);
+  const scrollRef = useRef<HTMLDivElement>(null);
 
   const handleImageLoad = useCallback(() => {
     const img = imgRef.current;
@@ -67,6 +68,56 @@ export const ImageCropDialog = ({
     const y = (100 - height) / 2;
 
     setCrop({ unit: '%', x, y, width, height });
+  }, []);
+
+  // Double-click to zoom into that point
+  const handleDoubleClick = useCallback((e: React.MouseEvent) => {
+    const container = scrollRef.current;
+    const img = imgRef.current;
+    if (!container || !img) return;
+
+    const rect = img.getBoundingClientRect();
+    const clickX = (e.clientX - rect.left) / rect.width;
+    const clickY = (e.clientY - rect.top) / rect.height;
+
+    const newZoom = zoom < 2 ? 2.5 : 1;
+    setZoom(newZoom);
+
+    requestAnimationFrame(() => {
+      const imgEl = imgRef.current;
+      const cont = scrollRef.current;
+      if (!imgEl || !cont) return;
+
+      const scrollX = imgEl.offsetWidth * clickX - cont.clientWidth / 2;
+      const scrollY = imgEl.offsetHeight * clickY - cont.clientHeight / 2;
+
+      cont.scrollTo({
+        left: Math.max(0, scrollX),
+        top: Math.max(0, scrollY),
+        behavior: 'smooth',
+      });
+    });
+  }, [zoom]);
+
+  const handleZoomChange = useCallback(([v]: number[]) => {
+    const container = scrollRef.current;
+    if (container) {
+      const ratioX = container.scrollWidth > 0
+        ? (container.scrollLeft + container.clientWidth / 2) / container.scrollWidth
+        : 0.5;
+      const ratioY = container.scrollHeight > 0
+        ? (container.scrollTop + container.clientHeight / 2) / container.scrollHeight
+        : 0.5;
+      setZoom(v);
+      requestAnimationFrame(() => {
+        if (!scrollRef.current) return;
+        const newScrollX = scrollRef.current.scrollWidth * ratioX - scrollRef.current.clientWidth / 2;
+        const newScrollY = scrollRef.current.scrollHeight * ratioY - scrollRef.current.clientHeight / 2;
+        scrollRef.current.scrollTo({ left: Math.max(0, newScrollX), top: Math.max(0, newScrollY) });
+      });
+    } else {
+      setZoom(v);
+    }
   }, []);
 
   const handleConfirm = () => {
@@ -89,6 +140,7 @@ export const ImageCropDialog = ({
     setCrop(undefined);
     setCompletedCrop(undefined);
     setZoom(1);
+    scrollRef.current?.scrollTo({ left: 0, top: 0 });
   };
 
   const handleUseFullImage = () => {
@@ -107,8 +159,17 @@ export const ImageCropDialog = ({
           <DialogDescription>{description}</DialogDescription>
         </DialogHeader>
 
-        <div className="flex-1 overflow-auto min-h-0 bg-muted/30 rounded-xl p-2">
-          <div className="flex items-center justify-center" style={{ minHeight: '200px' }}>
+        {/* Scrollable zoom container */}
+        <div
+          ref={scrollRef}
+          className="flex-1 overflow-auto min-h-0 bg-muted/30 rounded-xl p-2"
+          style={{ maxHeight: '55vh' }}
+        >
+          <div
+            className="inline-block min-w-full min-h-[200px]"
+            style={{ width: zoom > 1 ? `${100 * zoom}%` : '100%' }}
+            onDoubleClick={handleDoubleClick}
+          >
             <ReactCrop
               crop={crop}
               onChange={(c) => setCrop(c)}
@@ -119,25 +180,32 @@ export const ImageCropDialog = ({
                 src={imageSrc}
                 alt="Crop preview"
                 onLoad={handleImageLoad}
-                className="block"
-                style={{
-                  maxWidth: `${100 * zoom}%`,
-                  maxHeight: `${55 * zoom}vh`,
-                }}
+                className="block w-full"
                 crossOrigin="anonymous"
               />
             </ReactCrop>
           </div>
         </div>
 
-        {/* Zoom controls */}
+        {/* Zoom hint */}
+        {zoom > 1 && (
+          <p className="text-xs text-muted-foreground flex items-center gap-1 px-1">
+            <Move size={12} /> Cuộn để di chuyển vùng nhìn • Nhấp đúp để thu nhỏ
+          </p>
+        )}
+        {zoom === 1 && (
+          <p className="text-xs text-muted-foreground px-1">
+            💡 Nhấp đúp vào vùng muốn phóng to
+          </p>
+        )}
+
         <div className="flex items-center gap-3 px-1">
           <ZoomOut size={16} className="text-muted-foreground shrink-0" />
           <Slider
             value={[zoom]}
-            onValueChange={([v]) => setZoom(v)}
+            onValueChange={handleZoomChange}
             min={1}
-            max={3}
+            max={4}
             step={0.1}
             className="flex-1"
           />
