@@ -17,16 +17,11 @@ interface ImageCropDialogProps {
 
 function getCroppedCanvas(
   image: HTMLImageElement,
-  crop: PixelCrop,
-  zoom: number
+  crop: PixelCrop
 ): string {
   const canvas = document.createElement('canvas');
-  const naturalW = image.naturalWidth;
-  const naturalH = image.naturalHeight;
-  const displayW = image.width / zoom;
-  const displayH = image.height / zoom;
-  const scaleX = naturalW / displayW;
-  const scaleY = naturalH / displayH;
+  const scaleX = image.naturalWidth / image.width;
+  const scaleY = image.naturalHeight / image.height;
 
   canvas.width = crop.width * scaleX;
   canvas.height = crop.height * scaleY;
@@ -81,7 +76,7 @@ export const ImageCropDialog = ({
       return;
     }
 
-    const croppedImage = getCroppedCanvas(imgRef.current, completedCrop, zoom);
+    const croppedImage = getCroppedCanvas(imgRef.current, completedCrop);
     if (croppedImage) {
       onCropComplete(croppedImage);
     } else {
@@ -112,27 +107,27 @@ export const ImageCropDialog = ({
           <DialogDescription>{description}</DialogDescription>
         </DialogHeader>
 
-        <div className="flex-1 overflow-auto min-h-0 flex items-center justify-center bg-muted/30 rounded-xl p-2">
-          <ReactCrop
-            crop={crop}
-            onChange={(c) => setCrop(c)}
-            onComplete={(c) => setCompletedCrop(c)}
-            className="max-h-[55vh]"
-          >
-            <img
-              ref={imgRef}
-              src={imageSrc}
-              alt="Crop preview"
-              onLoad={handleImageLoad}
-              className="w-auto object-contain origin-top-left"
-              style={{
-                maxHeight: `${55 * zoom}vh`,
-                transform: `scale(${zoom})`,
-                transformOrigin: 'top left',
-              }}
-              crossOrigin="anonymous"
-            />
-          </ReactCrop>
+        <div className="flex-1 overflow-auto min-h-0 bg-muted/30 rounded-xl p-2">
+          <div className="flex items-center justify-center" style={{ minHeight: '200px' }}>
+            <ReactCrop
+              crop={crop}
+              onChange={(c) => setCrop(c)}
+              onComplete={(c) => setCompletedCrop(c)}
+            >
+              <img
+                ref={imgRef}
+                src={imageSrc}
+                alt="Crop preview"
+                onLoad={handleImageLoad}
+                className="block"
+                style={{
+                  maxWidth: `${100 * zoom}%`,
+                  maxHeight: `${55 * zoom}vh`,
+                }}
+                crossOrigin="anonymous"
+              />
+            </ReactCrop>
+          </div>
         </div>
 
         {/* Zoom controls */}
