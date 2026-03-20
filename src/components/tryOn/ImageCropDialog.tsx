@@ -76,7 +76,7 @@ export const ImageCropDialog = ({
       return;
     }
 
-    const croppedImage = getCroppedCanvas(imgRef.current, completedCrop, zoom);
+    const croppedImage = getCroppedCanvas(imgRef.current, completedCrop);
     if (croppedImage) {
       onCropComplete(croppedImage);
     } else {
