@@ -33,7 +33,6 @@ export const OutfitTransferMode = () => {
   const { processOutfitTransfer, isProcessing, progress, updateProgress, cancelProcessing, clearResult } = useOutfitTransferAI();
   const { saveTryOnResult } = useTryOnHistory();
   const { balance, hasEnoughGems, deductGems, refundGems } = useUserGems();
-  const { saveTryOnResult } = useTryOnHistory();
 
   const [bodyImage, setBodyImage] = useState<string | undefined>(() => {
     try {
