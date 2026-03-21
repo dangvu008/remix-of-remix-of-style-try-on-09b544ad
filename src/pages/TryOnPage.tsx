@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect } from 'react';
-import { Camera, Save, Share2, Sparkles, Loader2, X, Heart, Trash2, Edit2, ImagePlus, Shirt, Square, Crown, Footprints, Glasses, MoreHorizontal, Search, Wand2, Bookmark, Users } from 'lucide-react';
+import { Camera, Save, Share2, Sparkles, Loader2, X, Heart, Trash2, Edit2, ImagePlus, Shirt, Square, Crown, Footprints, Glasses, MoreHorizontal, Search, Wand2, Bookmark, Users, Gem } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { ClothingCard } from '@/components/clothing/ClothingCard';
 import { TryOnCanvas } from '@/components/tryOn/TryOnCanvas';
@@ -23,6 +23,9 @@ import { useLanguage } from '@/contexts/LanguageContext';
 import { useClothingValidation } from '@/hooks/useClothingValidation';
 import { useCategoryCorrections } from '@/hooks/useCategoryCorrections';
 import { toast } from 'sonner';
+import { useUserGems } from '@/hooks/useUserGems';
+import { InsufficientGemsDialog } from '@/components/gems/InsufficientGemsDialog';
+import { BuyGemsDialog } from '@/components/gems/BuyGemsDialog';
 import { supabase } from '@/integrations/supabase/client';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { cn } from '@/lib/utils';
@@ -115,6 +118,9 @@ export const TryOnPage = ({ initialItem, reuseBodyImage, reuseClothingItems = []
   const { saveTryOnResult } = useTryOnHistory();
   const { userClothing, saveClothingItem, updateClothingItem, deleteClothingItem, isSaving: isSavingClothing } = useUserClothing();
   const { user } = useAuth();
+  const { balance, hasEnoughGems, deductGems, refundGems } = useUserGems();
+  const [showInsufficientGems, setShowInsufficientGems] = useState(false);
+  const [showBuyGems, setShowBuyGems] = useState(false);
   const { t, language } = useLanguage();
   const { 
     validateAndProcessClothing, 
@@ -403,6 +409,19 @@ export const TryOnPage = ({ initialItem, reuseBodyImage, reuseClothingItems = []
       return;
     }
 
+    // Check gems
+    if (!hasEnoughGems('try-on')) {
+      setShowInsufficientGems(true);
+      return;
+    }
+
+    // Deduct gems first
+    const deducted = await deductGems('try-on');
+    if (!deducted) {
+      setShowInsufficientGems(true);
+      return;
+    }
+
     // Start progress tracking
     updateProgress('compressing', 5, 'Đang nén hình ảnh...');
 
@@ -413,9 +432,7 @@ export const TryOnPage = ({ initialItem, reuseBodyImage, reuseClothingItems = []
 
     // Process all images in parallel for speed
     const [compressedBodyImage, ...compressedClothingResults] = await Promise.all([
-      // Compress body image (larger size for better quality)
       compressImageForAI(bodyImage, 1024, 1024, 0.85),
-      // Compress all clothing images in parallel (smaller size for speed)
       ...selectedItems.map(item => 
         fetchAndCompressImage(item.imageUrl, 600, 600, 0.75)
           .then(compressedUrl => ({ imageUrl: compressedUrl, name: item.name }))
@@ -445,6 +462,10 @@ export const TryOnPage = ({ initialItem, reuseBodyImage, reuseClothingItems = []
           setIsResultSaved(true);
         }
       }
+    } else {
+      // AI failed - refund gems
+      await refundGems('try-on');
+      toast.info('Đã hoàn lại gems do xử lý thất bại');
     }
   };
 
@@ -1128,6 +1149,16 @@ export const TryOnPage = ({ initialItem, reuseBodyImage, reuseClothingItems = []
           isProcessing={isEditingResult}
         />
       )}
+
+      {/* Gem Dialogs */}
+      <InsufficientGemsDialog
+        open={showInsufficientGems}
+        onOpenChange={setShowInsufficientGems}
+        action="try-on"
+        currentBalance={balance}
+        onBuyGems={() => { setShowInsufficientGems(false); setShowBuyGems(true); }}
+      />
+      <BuyGemsDialog open={showBuyGems} onOpenChange={setShowBuyGems} />
       </>
       )}
     </div>

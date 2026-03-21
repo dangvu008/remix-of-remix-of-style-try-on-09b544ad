@@ -118,8 +118,8 @@ OUTPUT: Generate ONE photorealistic image showing the person WEARING all specifi
 
     // Use more capable model first for better accuracy
     const attempts: Array<{ model: string }> = [
+      { model: "google/gemini-3.1-flash-image-preview" },
       { model: "google/gemini-3-pro-image-preview" },
-      { model: "google/gemini-2.5-flash-image-preview" },
     ];
 
     let lastTextResponse: string | undefined;

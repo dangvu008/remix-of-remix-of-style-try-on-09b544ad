@@ -5,10 +5,13 @@ import { AIProgressBar } from './AIProgressBar';
 import { LoginRequiredDialog } from '@/components/auth/LoginRequiredDialog';
 import { ShareOutfitDialog } from '@/components/outfit/ShareOutfitDialog';
 import { ImageCropDialog } from './ImageCropDialog';
+import { InsufficientGemsDialog } from '@/components/gems/InsufficientGemsDialog';
+import { BuyGemsDialog } from '@/components/gems/BuyGemsDialog';
 import { useAuth } from '@/contexts/AuthContext';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { useAITryOn } from '@/hooks/useAITryOn';
 import { useTryOnHistory } from '@/hooks/useTryOnHistory';
+import { useUserGems } from '@/hooks/useUserGems';
 import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
 
@@ -29,6 +32,7 @@ export const OutfitTransferMode = () => {
   const { user } = useAuth();
   const { processOutfitTransfer, isProcessing, progress, updateProgress, cancelProcessing, clearResult } = useOutfitTransferAI();
   const { saveTryOnResult } = useTryOnHistory();
+  const { balance, hasEnoughGems, deductGems, refundGems } = useUserGems();
 
   const [bodyImage, setBodyImage] = useState<string | undefined>(() => {
     try {
@@ -47,6 +51,8 @@ export const OutfitTransferMode = () => {
   const [showWarning, setShowWarning] = useState(false);
   const [rawModelImage, setRawModelImage] = useState<string | undefined>();
   const [showCropDialog, setShowCropDialog] = useState(false);
+  const [showInsufficientGems, setShowInsufficientGems] = useState(false);
+  const [showBuyGems, setShowBuyGems] = useState(false);
 
   const bodyInputRef = useRef<HTMLInputElement>(null);
   const modelInputRef = useRef<HTMLInputElement>(null);
@@ -246,7 +252,20 @@ export const OutfitTransferMode = () => {
 
     // If analysis says not suitable and user hasn't dismissed warning, show it
     if (modelAnalysis && !modelAnalysis.suitable && showWarning) {
-      return; // Warning is already showing, user needs to dismiss or proceed
+      return;
+    }
+
+    // Check gems
+    if (!hasEnoughGems('transfer')) {
+      setShowInsufficientGems(true);
+      return;
+    }
+
+    // Deduct gems first
+    const deducted = await deductGems('transfer');
+    if (!deducted) {
+      setShowInsufficientGems(true);
+      return;
     }
 
     setShowWarning(false);
@@ -273,6 +292,10 @@ export const OutfitTransferMode = () => {
         );
         if (saved) setIsResultSaved(true);
       }
+    } else {
+      // AI failed - refund gems
+      await refundGems('transfer');
+      toast.info('Đã hoàn lại gems do xử lý thất bại');
     }
   };
 
@@ -567,6 +590,15 @@ export const OutfitTransferMode = () => {
       </Button>
 
       <LoginRequiredDialog isOpen={showLoginDialog} onClose={() => setShowLoginDialog(false)} />
+
+      <InsufficientGemsDialog
+        open={showInsufficientGems}
+        onOpenChange={setShowInsufficientGems}
+        action="transfer"
+        currentBalance={balance}
+        onBuyGems={() => { setShowInsufficientGems(false); setShowBuyGems(true); }}
+      />
+      <BuyGemsDialog open={showBuyGems} onOpenChange={setShowBuyGems} />
 
       {/* Crop dialog for model image */}
       {rawModelImage && (

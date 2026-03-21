@@ -1,8 +1,11 @@
+import { useState } from 'react';
 import { Bell, User, Bookmark } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { LanguageSwitcher } from '@/components/LanguageSwitcher';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { useAuth } from '@/contexts/AuthContext';
+import { GemBalance } from '@/components/gems/GemBalance';
+import { BuyGemsDialog } from '@/components/gems/BuyGemsDialog';
 import logoImage from '@/assets/logo.png';
 
 interface HeaderProps {
@@ -29,6 +32,7 @@ export const Header = ({
   onSavedClick,
 }: HeaderProps) => {
   const { user } = useAuth();
+  const [showBuyGems, setShowBuyGems] = useState(false);
 
   const getInitials = () => {
     if (user?.user_metadata?.display_name) {
@@ -41,6 +45,7 @@ export const Header = ({
   };
 
   return (
+    <>
     <header className="fixed top-0 left-0 right-0 z-50 bg-background/95 backdrop-blur-md border-b border-border safe-top">
       <div className="flex items-center justify-between px-4 py-3 max-w-md mx-auto">
         {/* Logo - Instagram style */}
@@ -57,6 +62,7 @@ export const Header = ({
         
         {/* Right actions */}
         <div className="flex items-center gap-1">
+          <GemBalance onClick={() => setShowBuyGems(true)} />
           {showLanguageSwitcher && <LanguageSwitcher />}
           {showNotification && (
             <>
@@ -101,5 +107,7 @@ export const Header = ({
         </div>
       </div>
     </header>
+    <BuyGemsDialog open={showBuyGems} onOpenChange={setShowBuyGems} />
+    </>
   );
 };

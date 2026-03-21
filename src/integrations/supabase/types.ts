@@ -86,6 +86,63 @@ export type Database = {
         }
         Relationships: []
       }
+      gem_packages: {
+        Row: {
+          created_at: string
+          gems: number
+          id: string
+          is_active: boolean
+          name: string
+          price_usd: number
+        }
+        Insert: {
+          created_at?: string
+          gems: number
+          id?: string
+          is_active?: boolean
+          name: string
+          price_usd: number
+        }
+        Update: {
+          created_at?: string
+          gems?: number
+          id?: string
+          is_active?: boolean
+          name?: string
+          price_usd?: number
+        }
+        Relationships: []
+      }
+      gem_transactions: {
+        Row: {
+          action: string
+          amount: number
+          created_at: string
+          id: string
+          metadata: Json | null
+          type: Database["public"]["Enums"]["gem_transaction_type"]
+          user_id: string
+        }
+        Insert: {
+          action: string
+          amount: number
+          created_at?: string
+          id?: string
+          metadata?: Json | null
+          type: Database["public"]["Enums"]["gem_transaction_type"]
+          user_id: string
+        }
+        Update: {
+          action?: string
+          amount?: number
+          created_at?: string
+          id?: string
+          metadata?: Json | null
+          type?: Database["public"]["Enums"]["gem_transaction_type"]
+          user_id?: string
+        }
+        Relationships: []
+      }
       hidden_outfits: {
         Row: {
           created_at: string
@@ -397,15 +454,50 @@ export type Database = {
         }
         Relationships: []
       }
+      user_gems: {
+        Row: {
+          balance: number
+          created_at: string
+          id: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          balance?: number
+          created_at?: string
+          id?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          balance?: number
+          created_at?: string
+          id?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      add_gems: {
+        Args: { p_action: string; p_amount: number; p_user_id: string }
+        Returns: undefined
+      }
+      deduct_gems: {
+        Args: { p_action: string; p_amount: number; p_user_id: string }
+        Returns: boolean
+      }
+      refund_gems: {
+        Args: { p_action: string; p_amount: number; p_user_id: string }
+        Returns: undefined
+      }
     }
     Enums: {
-      [_ in never]: never
+      gem_transaction_type: "purchase" | "spend" | "refund"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -532,6 +624,8 @@ export type CompositeTypes<
 
 export const Constants = {
   public: {
-    Enums: {},
+    Enums: {
+      gem_transaction_type: ["purchase", "spend", "refund"],
+    },
   },
 } as const
