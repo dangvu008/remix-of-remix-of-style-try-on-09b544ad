@@ -409,6 +409,19 @@ export const TryOnPage = ({ initialItem, reuseBodyImage, reuseClothingItems = []
       return;
     }
 
+    // Check gems
+    if (!hasEnoughGems('try-on')) {
+      setShowInsufficientGems(true);
+      return;
+    }
+
+    // Deduct gems first
+    const deducted = await deductGems('try-on');
+    if (!deducted) {
+      setShowInsufficientGems(true);
+      return;
+    }
+
     // Start progress tracking
     updateProgress('compressing', 5, 'Đang nén hình ảnh...');
 
@@ -419,9 +432,7 @@ export const TryOnPage = ({ initialItem, reuseBodyImage, reuseClothingItems = []
 
     // Process all images in parallel for speed
     const [compressedBodyImage, ...compressedClothingResults] = await Promise.all([
-      // Compress body image (larger size for better quality)
       compressImageForAI(bodyImage, 1024, 1024, 0.85),
-      // Compress all clothing images in parallel (smaller size for speed)
       ...selectedItems.map(item => 
         fetchAndCompressImage(item.imageUrl, 600, 600, 0.75)
           .then(compressedUrl => ({ imageUrl: compressedUrl, name: item.name }))
@@ -451,6 +462,10 @@ export const TryOnPage = ({ initialItem, reuseBodyImage, reuseClothingItems = []
           setIsResultSaved(true);
         }
       }
+    } else {
+      // AI failed - refund gems
+      await refundGems('try-on');
+      toast.info('Đã hoàn lại gems do xử lý thất bại');
     }
   };
 
