@@ -5,10 +5,13 @@ import { AIProgressBar } from './AIProgressBar';
 import { LoginRequiredDialog } from '@/components/auth/LoginRequiredDialog';
 import { ShareOutfitDialog } from '@/components/outfit/ShareOutfitDialog';
 import { ImageCropDialog } from './ImageCropDialog';
+import { InsufficientGemsDialog } from '@/components/gems/InsufficientGemsDialog';
+import { BuyGemsDialog } from '@/components/gems/BuyGemsDialog';
 import { useAuth } from '@/contexts/AuthContext';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { useAITryOn } from '@/hooks/useAITryOn';
 import { useTryOnHistory } from '@/hooks/useTryOnHistory';
+import { useUserGems } from '@/hooks/useUserGems';
 import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
 
