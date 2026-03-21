@@ -118,6 +118,9 @@ export const TryOnPage = ({ initialItem, reuseBodyImage, reuseClothingItems = []
   const { saveTryOnResult } = useTryOnHistory();
   const { userClothing, saveClothingItem, updateClothingItem, deleteClothingItem, isSaving: isSavingClothing } = useUserClothing();
   const { user } = useAuth();
+  const { balance, hasEnoughGems, deductGems, refundGems } = useUserGems();
+  const [showInsufficientGems, setShowInsufficientGems] = useState(false);
+  const [showBuyGems, setShowBuyGems] = useState(false);
   const { t, language } = useLanguage();
   const { 
     validateAndProcessClothing, 
