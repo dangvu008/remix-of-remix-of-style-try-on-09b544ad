@@ -61,6 +61,7 @@ export const Header = ({
         
         {/* Right actions */}
         <div className="flex items-center gap-1">
+          <GemBalance onClick={() => setShowBuyGems(true)} />
           {showLanguageSwitcher && <LanguageSwitcher />}
           {showNotification && (
             <>
