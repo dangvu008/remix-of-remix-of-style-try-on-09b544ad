@@ -1149,6 +1149,16 @@ export const TryOnPage = ({ initialItem, reuseBodyImage, reuseClothingItems = []
           isProcessing={isEditingResult}
         />
       )}
+
+      {/* Gem Dialogs */}
+      <InsufficientGemsDialog
+        open={showInsufficientGems}
+        onOpenChange={setShowInsufficientGems}
+        action="try-on"
+        currentBalance={balance}
+        onBuyGems={() => { setShowInsufficientGems(false); setShowBuyGems(true); }}
+      />
+      <BuyGemsDialog open={showBuyGems} onOpenChange={setShowBuyGems} />
       </>
       )}
     </div>
