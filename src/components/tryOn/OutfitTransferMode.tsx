@@ -591,6 +591,15 @@ export const OutfitTransferMode = () => {
 
       <LoginRequiredDialog isOpen={showLoginDialog} onClose={() => setShowLoginDialog(false)} />
 
+      <InsufficientGemsDialog
+        open={showInsufficientGems}
+        onOpenChange={setShowInsufficientGems}
+        action="transfer"
+        currentBalance={balance}
+        onBuyGems={() => { setShowInsufficientGems(false); setShowBuyGems(true); }}
+      />
+      <BuyGemsDialog open={showBuyGems} onOpenChange={setShowBuyGems} />
+
       {/* Crop dialog for model image */}
       {rawModelImage && (
         <ImageCropDialog
