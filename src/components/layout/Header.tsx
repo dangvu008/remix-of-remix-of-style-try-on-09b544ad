@@ -106,5 +106,7 @@ export const Header = ({
         </div>
       </div>
     </header>
+    <BuyGemsDialog open={showBuyGems} onOpenChange={setShowBuyGems} />
+    </>
   );
 };
