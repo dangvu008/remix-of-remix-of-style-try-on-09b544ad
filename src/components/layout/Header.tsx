@@ -32,6 +32,7 @@ export const Header = ({
   onSavedClick,
 }: HeaderProps) => {
   const { user } = useAuth();
+  const [showBuyGems, setShowBuyGems] = useState(false);
 
   const getInitials = () => {
     if (user?.user_metadata?.display_name) {
