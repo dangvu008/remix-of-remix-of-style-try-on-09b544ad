@@ -1,8 +1,11 @@
+import { useState } from 'react';
 import { Bell, User, Bookmark } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { LanguageSwitcher } from '@/components/LanguageSwitcher';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { useAuth } from '@/contexts/AuthContext';
+import { GemBalance } from '@/components/gems/GemBalance';
+import { BuyGemsDialog } from '@/components/gems/BuyGemsDialog';
 import logoImage from '@/assets/logo.png';
 
 interface HeaderProps {
