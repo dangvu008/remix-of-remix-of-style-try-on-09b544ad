@@ -252,7 +252,20 @@ export const OutfitTransferMode = () => {
 
     // If analysis says not suitable and user hasn't dismissed warning, show it
     if (modelAnalysis && !modelAnalysis.suitable && showWarning) {
-      return; // Warning is already showing, user needs to dismiss or proceed
+      return;
+    }
+
+    // Check gems
+    if (!hasEnoughGems('transfer')) {
+      setShowInsufficientGems(true);
+      return;
+    }
+
+    // Deduct gems first
+    const deducted = await deductGems('transfer');
+    if (!deducted) {
+      setShowInsufficientGems(true);
+      return;
     }
 
     setShowWarning(false);
@@ -279,6 +292,10 @@ export const OutfitTransferMode = () => {
         );
         if (saved) setIsResultSaved(true);
       }
+    } else {
+      // AI failed - refund gems
+      await refundGems('transfer');
+      toast.info('Đã hoàn lại gems do xử lý thất bại');
     }
   };
 
