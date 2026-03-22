@@ -84,14 +84,21 @@ YOU MUST FOLLOW THESE RULES EXACTLY:
    - Each clothing item MUST have the EXACT SAME PATTERN/DESIGN as its reference
    - Do NOT change or blend colors - use the EXACT colors from the clothing reference images
 
-4. REALISM:
-   - Natural fabric draping and shadows
+4. FABRIC & MATERIAL ACCURACY (CRITICAL):
+   - Each clothing item MUST preserve the EXACT SAME FABRIC MATERIAL/TEXTURE from its reference image
+   - Smooth polyester MUST remain smooth polyester, NOT become denim or canvas
+   - Denim MUST remain denim, cotton MUST remain cotton, silk MUST remain silk
+   - Pay attention to: shininess/matte finish, weave pattern, fabric thickness, stiffness
+   - Do NOT substitute or approximate materials - a smooth navy jacket is NOT a denim jacket
+
+5. REALISM:
+   - Natural fabric draping and shadows matching the actual material type
    - Proper perspective matching the body pose
    - Seamless integration - should look like a real photo
 
 CLOTHING TO APPLY: ${clothingNames}
 
-OUTPUT: Generate ONE photorealistic image showing the person WEARING all specified items correctly.`;
+OUTPUT: Generate ONE photorealistic image showing the person WEARING all specified items correctly with EXACT fabric materials preserved.`;
 
     // Build content array with body image first, then clothing images
     const contentArray: Array<{ type: string; text?: string; image_url?: { url: string } }> = [
