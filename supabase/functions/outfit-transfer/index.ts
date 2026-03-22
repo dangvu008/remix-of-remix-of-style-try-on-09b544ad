@@ -64,7 +64,10 @@ You MUST reproduce this person EXACTLY as they are. They are NOT changing their 
 
 === PHASE 2: EXTRACT CLOTHING ONLY FROM MODEL PHOTO ===
 From the MODEL PHOTO, extract ONLY the clothing design:
-- Garment shapes, colors, patterns, textures, fabric type
+- Garment shapes, colors, patterns, textures, fabric type, material finish
+- Pay EXTREME attention to FABRIC MATERIAL: satin vs cotton vs denim vs leather vs polyester vs wool vs silk vs nylon etc.
+- If the clothing is smooth/matte fabric, output MUST show smooth/matte fabric. If it's denim, output MUST show denim texture.
+- Do NOT substitute or approximate materials. A smooth navy jacket is NOT the same as a denim jacket.
 - Do NOT extract the model's body shape, height, muscularity, or pose
 - The model photo is PURELY a clothing catalog reference. Ignore their body completely.
 
