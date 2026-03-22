@@ -91,8 +91,15 @@ From the MODEL PHOTO, extract ONLY the clothing design:
 4. CLOTHING APPLICATION:
    - Map the extracted clothing onto the TARGET PERSON's unchanged body
    - Adapt fit naturally to the target's actual proportions
-   - Preserve exact colors, patterns from the model's outfit
+   - Preserve EXACT colors, patterns, and FABRIC MATERIAL/TEXTURE from the model's outfit
+   - A smooth polyester jacket MUST remain smooth polyester, NOT become denim or canvas
+   - A cotton t-shirt MUST remain cotton, NOT become silk or satin
    - Natural fabric draping matching target's body and pose
+
+5. MATERIAL ACCURACY (NON-NEGOTIABLE):
+   - The fabric texture in the output MUST match the source clothing EXACTLY
+   - Pay attention to: shininess/matte, weave pattern, thickness, stiffness, drape behavior
+   - Common mistakes to AVOID: turning smooth fabric into denim, turning matte into glossy, changing fabric weight
 
 OUTPUT: ONE photorealistic image of the TARGET PERSON in their original pose wearing the model's outfit. The person must be 100% recognizable as themselves.`;
 
