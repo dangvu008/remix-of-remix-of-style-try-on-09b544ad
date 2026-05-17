@@ -53,6 +53,8 @@ export const OutfitTransferMode = () => {
   const [showCropDialog, setShowCropDialog] = useState(false);
   const [showInsufficientGems, setShowInsufficientGems] = useState(false);
   const [showBuyGems, setShowBuyGems] = useState(false);
+  const [includeHairstyle, setIncludeHairstyle] = useState(false);
+  const [includeHat, setIncludeHat] = useState(false);
 
   const bodyInputRef = useRef<HTMLInputElement>(null);
   const modelInputRef = useRef<HTMLInputElement>(null);
