@@ -53,6 +53,8 @@ export const OutfitTransferMode = () => {
   const [showCropDialog, setShowCropDialog] = useState(false);
   const [showInsufficientGems, setShowInsufficientGems] = useState(false);
   const [showBuyGems, setShowBuyGems] = useState(false);
+  const [includeHairstyle, setIncludeHairstyle] = useState(false);
+  const [includeHat, setIncludeHat] = useState(false);
 
   const bodyInputRef = useRef<HTMLInputElement>(null);
   const modelInputRef = useRef<HTMLInputElement>(null);
@@ -277,7 +279,7 @@ export const OutfitTransferMode = () => {
       compressImageForAI(modelImage, 1024, 1024, 0.85),
     ]);
 
-    const result = await processOutfitTransfer(compressedBody, compressedModel);
+    const result = await processOutfitTransfer(compressedBody, compressedModel, { includeHairstyle, includeHat });
 
     if (result?.success && result.generatedImage) {
       setResultImage(result.generatedImage);
@@ -578,6 +580,32 @@ export const OutfitTransferMode = () => {
         </div>
       )}
 
+      {/* Style transfer options */}
+      <div className="rounded-xl border border-border bg-muted/20 p-3 space-y-2">
+        <p className="text-xs font-medium text-foreground">Sao chép thêm từ người mẫu (tuỳ chọn)</p>
+        <label className="flex items-center gap-2 cursor-pointer text-sm text-foreground">
+          <input
+            type="checkbox"
+            checked={includeHairstyle}
+            onChange={(e) => setIncludeHairstyle(e.target.checked)}
+            className="w-4 h-4 rounded border-border accent-primary"
+          />
+          <span>Sao chép kiểu tóc của người mẫu</span>
+        </label>
+        <label className="flex items-center gap-2 cursor-pointer text-sm text-foreground">
+          <input
+            type="checkbox"
+            checked={includeHat}
+            onChange={(e) => setIncludeHat(e.target.checked)}
+            className="w-4 h-4 rounded border-border accent-primary"
+          />
+          <span>Sao chép mũ/nón của người mẫu (nếu có)</span>
+        </label>
+        <p className="text-[11px] text-muted-foreground">
+          Mặc định AI giữ nguyên tóc và bỏ mũ. Bật khi bạn muốn đổi tóc/đội mũ giống người mẫu.
+        </p>
+      </div>
+
       {/* Transfer button */}
       <Button
         onClick={handleTransfer}
@@ -621,7 +649,8 @@ function useOutfitTransferAI() {
 
   const processOutfitTransfer = async (
     bodyImage: string,
-    modelImage: string
+    modelImage: string,
+    options?: { includeHairstyle?: boolean; includeHat?: boolean }
   ) => {
     setIsTransferring(true);
     updateProgress('uploading', 10, 'Đang gửi dữ liệu...');
@@ -637,7 +666,7 @@ function useOutfitTransferAI() {
 
       const { supabase } = await import('@/integrations/supabase/client');
       const { data, error } = await supabase.functions.invoke('outfit-transfer', {
-        body: { bodyImage, modelImage },
+        body: { bodyImage, modelImage, includeHairstyle: !!options?.includeHairstyle, includeHat: !!options?.includeHat },
       });
 
       clearInterval(progressInterval);
