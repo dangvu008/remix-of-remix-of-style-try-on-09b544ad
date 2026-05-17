@@ -34,7 +34,7 @@ serve(async (req) => {
       );
     }
 
-    const { bodyImage, modelImage } = await req.json();
+    const { bodyImage, modelImage, includeHairstyle, includeHat } = await req.json();
 
     if (!bodyImage || !modelImage) {
       return new Response(
