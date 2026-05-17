@@ -59,7 +59,11 @@ serve(async (req) => {
       ? `- HAT/HEADWEAR TRANSFER ENABLED: If the MODEL is wearing a hat, cap, helmet, beanie, or any headwear, place that EXACT headwear on the TARGET PERSON's head (same shape, color, material, logo, angle). Fit it naturally to the target's head size and the target's lighting. If the model has no headwear, do not add any.`
       : `- HEADWEAR REMOVAL (STRICT, NON-NEGOTIABLE): The output MUST NOT contain any hat, cap, helmet, hard hat, beanie, hood, headband, or any headwear copied from the MODEL — even if the model is clearly wearing one. The TARGET PERSON's head must appear exactly as in their original photo: if they had no hat originally, the output has NO hat (bare head with their own hair visible). If the target originally wore a hat, keep ONLY the target's original hat unchanged. Treat the model's headwear as if it does not exist.`;
 
-    const prompt = `OUTFIT TRANSFER - TWO-PHASE PROCESS
+    const headRule = !includeHairstyle && !includeHat
+      ? `\n\n!!! TOP-PRIORITY HEAD RULE !!!\nThe TARGET PERSON's ENTIRE HEAD (face + hair + any original headwear) must be reproduced 1:1 from their photo. The MODEL's head, hair, and any helmet/hat/cap they wear must be COMPLETELY IGNORED. Only clothing on the torso, legs, and feet is transferred. If the model wears a hard hat or helmet, the output MUST NOT show it.\n`
+      : '';
+
+    const prompt = `OUTFIT TRANSFER - TWO-PHASE PROCESS${headRule}
 
 === PHASE 1: STUDY AND MEMORIZE THE TARGET PERSON (HIGHEST PRIORITY) ===
 Look at the TARGET PERSON photo below FIRST. Memorize EVERYTHING about them:
