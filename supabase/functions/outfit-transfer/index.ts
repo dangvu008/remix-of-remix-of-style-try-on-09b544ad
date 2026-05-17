@@ -52,12 +52,12 @@ serve(async (req) => {
 
     // Build conditional instructions for hairstyle / hat
     const hairInstruction = includeHairstyle
-      ? `- HAIRSTYLE TRANSFER ENABLED: Replace the TARGET PERSON's hair with the MODEL's EXACT hairstyle (same cut, length, style, color, parting, texture, volume). Keep the face 100% identical — only the hair changes. Blend the new hair naturally with the target's face and head shape.`
-      : `- HAIRSTYLE PRESERVATION: Keep the TARGET PERSON's hair EXACTLY as in their original photo (same color, length, style, texture, parting). Do NOT copy the model's hair.`;
+      ? `- HAIRSTYLE TRANSFER ENABLED: Adapt the MODEL's hairstyle (cut, length, color, parting, texture, volume) onto the TARGET PERSON. CRITICAL: the hair must wrap naturally around the TARGET's actual head shape, forehead, hairline, and ears — not the model's. Match the lighting and color temperature of the TARGET's photo so the hair looks physically attached to their scalp. Do NOT paste the model's hair as a flat overlay; re-render it to fit the target's head geometry. Do NOT change the target's face, eyebrows, ears, or skin.`
+      : `- HAIRSTYLE PRESERVATION (STRICT): Keep the TARGET PERSON's hair PIXEL-IDENTICAL to their original photo (same color, length, style, texture, parting, hairline, volume). Do NOT copy, blend, or take inspiration from the model's hair under any circumstance.`;
 
     const hatInstruction = includeHat
-      ? `- HAT/HEADWEAR TRANSFER ENABLED: If the MODEL is wearing a hat, cap, helmet, beanie, or any headwear, place that EXACT headwear on the TARGET PERSON's head (same shape, color, material, logo, angle). Fit it naturally to the target's head size. If the model has no headwear, do not add any.`
-      : `- HEADWEAR RULE: Do NOT add any hat, cap, helmet, or headwear from the model onto the target person. If the target person was wearing a hat in their original photo, keep it; otherwise leave the head bare.`;
+      ? `- HAT/HEADWEAR TRANSFER ENABLED: If the MODEL is wearing a hat, cap, helmet, beanie, or any headwear, place that EXACT headwear on the TARGET PERSON's head (same shape, color, material, logo, angle). Fit it naturally to the target's head size and the target's lighting. If the model has no headwear, do not add any.`
+      : `- HEADWEAR REMOVAL (STRICT, NON-NEGOTIABLE): The output MUST NOT contain any hat, cap, helmet, hard hat, beanie, hood, headband, or any headwear copied from the MODEL — even if the model is clearly wearing one. The TARGET PERSON's head must appear exactly as in their original photo: if they had no hat originally, the output has NO hat (bare head with their own hair visible). If the target originally wore a hat, keep ONLY the target's original hat unchanged. Treat the model's headwear as if it does not exist.`;
 
     const prompt = `OUTFIT TRANSFER - TWO-PHASE PROCESS
 
