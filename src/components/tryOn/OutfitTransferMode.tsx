@@ -580,6 +580,32 @@ export const OutfitTransferMode = () => {
         </div>
       )}
 
+      {/* Style transfer options */}
+      <div className="rounded-xl border border-border bg-muted/20 p-3 space-y-2">
+        <p className="text-xs font-medium text-foreground">Sao chép thêm từ người mẫu (tuỳ chọn)</p>
+        <label className="flex items-center gap-2 cursor-pointer text-sm text-foreground">
+          <input
+            type="checkbox"
+            checked={includeHairstyle}
+            onChange={(e) => setIncludeHairstyle(e.target.checked)}
+            className="w-4 h-4 rounded border-border accent-primary"
+          />
+          <span>Sao chép kiểu tóc của người mẫu</span>
+        </label>
+        <label className="flex items-center gap-2 cursor-pointer text-sm text-foreground">
+          <input
+            type="checkbox"
+            checked={includeHat}
+            onChange={(e) => setIncludeHat(e.target.checked)}
+            className="w-4 h-4 rounded border-border accent-primary"
+          />
+          <span>Sao chép mũ/nón của người mẫu (nếu có)</span>
+        </label>
+        <p className="text-[11px] text-muted-foreground">
+          Mặc định AI giữ nguyên tóc và bỏ mũ. Bật khi bạn muốn đổi tóc/đội mũ giống người mẫu.
+        </p>
+      </div>
+
       {/* Transfer button */}
       <Button
         onClick={handleTransfer}
