@@ -50,6 +50,15 @@ serve(async (req) => {
 
     console.log('Starting outfit transfer process...');
 
+    // Build conditional instructions for hairstyle / hat
+    const hairInstruction = includeHairstyle
+      ? `- HAIRSTYLE TRANSFER ENABLED: Replace the TARGET PERSON's hair with the MODEL's EXACT hairstyle (same cut, length, style, color, parting, texture, volume). Keep the face 100% identical — only the hair changes. Blend the new hair naturally with the target's face and head shape.`
+      : `- HAIRSTYLE PRESERVATION: Keep the TARGET PERSON's hair EXACTLY as in their original photo (same color, length, style, texture, parting). Do NOT copy the model's hair.`;
+
+    const hatInstruction = includeHat
+      ? `- HAT/HEADWEAR TRANSFER ENABLED: If the MODEL is wearing a hat, cap, helmet, beanie, or any headwear, place that EXACT headwear on the TARGET PERSON's head (same shape, color, material, logo, angle). Fit it naturally to the target's head size. If the model has no headwear, do not add any.`
+      : `- HEADWEAR RULE: Do NOT add any hat, cap, helmet, or headwear from the model onto the target person. If the target person was wearing a hat in their original photo, keep it; otherwise leave the head bare.`;
+
     const prompt = `OUTFIT TRANSFER - TWO-PHASE PROCESS
 
 === PHASE 1: STUDY AND MEMORIZE THE TARGET PERSON (HIGHEST PRIORITY) ===
@@ -58,50 +67,52 @@ Look at the TARGET PERSON photo below FIRST. Memorize EVERYTHING about them:
 - Their EXACT body shape: height, weight, muscle tone, body fat, proportions. Do NOT idealize or change ANY body dimension
 - Their EXACT pose: standing angle, leg position, arm position, shoulder tilt, head tilt, spine curvature
 - Their EXACT background, lighting, and environment
-- Their EXACT hair: color, length, style, texture
+- Their hair (reference for ${includeHairstyle ? 'face shape only — hair will be replaced' : 'full preservation'})
 
-You MUST reproduce this person EXACTLY as they are. They are NOT changing their pose, body, or face. They are ONLY changing clothes.
+You MUST reproduce this person EXACTLY as they are. They are NOT changing their pose, body, or face. They are ${includeHairstyle || includeHat ? 'changing clothes' + (includeHairstyle ? ', hairstyle' : '') + (includeHat ? ', and headwear' : '') : 'ONLY changing clothes'}.
 
-=== PHASE 2: EXTRACT CLOTHING ONLY FROM MODEL PHOTO ===
-From the MODEL PHOTO, extract ONLY the clothing design:
-- Garment shapes, colors, patterns, textures, fabric type, material finish
+=== PHASE 2: EXTRACT FROM MODEL PHOTO ===
+From the MODEL PHOTO, extract:
+- Clothing: garment shapes, colors, patterns, textures, fabric type, material finish
 - Pay EXTREME attention to FABRIC MATERIAL: satin vs cotton vs denim vs leather vs polyester vs wool vs silk vs nylon etc.
 - If the clothing is smooth/matte fabric, output MUST show smooth/matte fabric. If it's denim, output MUST show denim texture.
 - Do NOT substitute or approximate materials. A smooth navy jacket is NOT the same as a denim jacket.
-- Do NOT extract the model's body shape, height, muscularity, or pose
-- The model photo is PURELY a clothing catalog reference. Ignore their body completely.
+${includeHairstyle ? '- ALSO extract the model\'s hairstyle (cut, length, color, texture, parting)' : '- Do NOT extract the model\'s hair'}
+${includeHat ? '- ALSO extract any headwear the model is wearing (shape, color, material, logos)' : '- Do NOT extract the model\'s headwear'}
+- Do NOT extract the model's body shape, height, muscularity, face, or pose
+- The model photo is PURELY a reference. Ignore their body and face completely.
 
 === STRICT RULES ===
 1. POSE PRESERVATION (NON-NEGOTIABLE):
    - The output pose MUST be PIXEL-IDENTICAL to the TARGET PERSON's pose
    - NEVER change the standing angle, leg position, arm position, or body orientation
-   - If target is leaning left, output MUST lean left. If target has arms crossed, output MUST have arms crossed
    - The camera angle and distance MUST match the TARGET PERSON's photo exactly
 
 2. BODY SHAPE PRESERVATION (NON-NEGOTIABLE):
-   - Keep the TARGET PERSON's EXACT body proportions: same waist, same shoulders, same legs, same arms
+   - Keep the TARGET PERSON's EXACT body proportions
    - Do NOT make them taller, thinner, more muscular, or change ANY body dimension
-   - Do NOT blend the model's physique onto the target. The model's body is IRRELEVANT
    - Clothing must drape and fit according to the TARGET PERSON's real body, not the model's
 
 3. FACE PRESERVATION (NON-NEGOTIABLE):
    - The face MUST be 100% identical to the TARGET PERSON
    - Same expression, same skin texture, same complexion, same facial structure
+   - Even if hairstyle or hat is being changed, the FACE itself never changes
 
-4. CLOTHING APPLICATION:
+4. HAIR & HEADWEAR:
+${hairInstruction}
+${hatInstruction}
+
+5. CLOTHING APPLICATION:
    - Map the extracted clothing onto the TARGET PERSON's unchanged body
-   - Adapt fit naturally to the target's actual proportions
    - Preserve EXACT colors, patterns, and FABRIC MATERIAL/TEXTURE from the model's outfit
    - A smooth polyester jacket MUST remain smooth polyester, NOT become denim or canvas
-   - A cotton t-shirt MUST remain cotton, NOT become silk or satin
    - Natural fabric draping matching target's body and pose
 
-5. MATERIAL ACCURACY (NON-NEGOTIABLE):
-   - The fabric texture in the output MUST match the source clothing EXACTLY
+6. MATERIAL ACCURACY (NON-NEGOTIABLE):
+   - The fabric texture in the output MUST match the source EXACTLY
    - Pay attention to: shininess/matte, weave pattern, thickness, stiffness, drape behavior
-   - Common mistakes to AVOID: turning smooth fabric into denim, turning matte into glossy, changing fabric weight
 
-OUTPUT: ONE photorealistic image of the TARGET PERSON in their original pose wearing the model's outfit. The person must be 100% recognizable as themselves.`;
+OUTPUT: ONE photorealistic image of the TARGET PERSON in their original pose, with the model's outfit${includeHairstyle ? ' and hairstyle' : ''}${includeHat ? ' and headwear' : ''} applied. The person must be 100% recognizable as themselves (same face).`;
 
     const contentArray = [
       { type: "text", text: prompt },
