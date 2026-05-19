@@ -52,8 +52,49 @@ serve(async (req) => {
 
     // Build conditional instructions for hairstyle / hat
     const hairInstruction = includeHairstyle
-      ? `- HAIRSTYLE TRANSFER ENABLED: Adapt the MODEL's hairstyle (cut, length, color, parting, texture, volume) onto the TARGET PERSON. CRITICAL: the hair must wrap naturally around the TARGET's actual head shape, forehead, hairline, and ears — not the model's. Match the lighting and color temperature of the TARGET's photo so the hair looks physically attached to their scalp. Do NOT paste the model's hair as a flat overlay; re-render it to fit the target's head geometry. Do NOT change the target's face, eyebrows, ears, or skin.`
-      : `- HAIRSTYLE PRESERVATION (STRICT): Keep the TARGET PERSON's hair PIXEL-IDENTICAL to their original photo (same color, length, style, texture, parting, hairline, volume). Do NOT copy, blend, or take inspiration from the model's hair under any circumstance.`;
+      ? `- HAIRSTYLE TRANSFER ENABLED — WITH FACE LOCK + HAIRLINE LANDMARK BINDING (CRITICAL):
+
+  STEP A — FACE LOCK (ABSOLUTE, NON-NEGOTIABLE):
+  Before touching any hair pixel, lock these TARGET facial landmarks as IMMUTABLE anchors. They MUST NOT move, scale, rotate, recolor, or deform by even 1 pixel:
+    * Eyes: position, shape, iris color, eyelid crease, eye spacing (inter-pupillary distance)
+    * Eyebrows: shape, thickness, arch, color, exact position
+    * Nose: bridge, tip, nostrils, length, width
+    * Mouth & lips: shape, fullness, corners, exact position
+    * Jawline, chin, cheekbones, cheek volume
+    * Ears: shape, size, position, piercing details
+    * Skin: tone, texture, freckles, moles, blemishes, micro-details
+    * Facial proportions (eye-to-nose, nose-to-mouth, mouth-to-chin distances)
+    * Head pose: yaw, pitch, roll — IDENTICAL to the TARGET photo
+  If any of these change, the output is INVALID. The face must be 100% the TARGET's face — a stranger looking at the output and the original side-by-side must say "same person".
+
+  STEP B — DETECT TARGET'S NATURAL HAIRLINE LANDMARKS:
+  Identify on the TARGET (not the model):
+    * Forehead height and the exact frontal hairline curve
+    * Temple hairline shape (left and right)
+    * Sideburn position relative to the ears
+    * Nape/back hairline
+    * Crown position and scalp curvature
+    * Head circumference and skull shape
+  These hairline landmarks become the BOUNDARY that the new hair must follow.
+
+  STEP C — RE-RENDER MODEL'S HAIRSTYLE ONTO TARGET'S HEAD:
+  Take ONLY the stylistic attributes from the MODEL's hair: cut, length, layers, parting side, texture (straight/wavy/curly), volume, color, highlights.
+  Then RE-GROW that hairstyle from the TARGET's actual hairline detected in Step B. The hair must:
+    * Start exactly at the TARGET's natural hairline — never cover or shift the TARGET's forehead, eyebrows, or temples beyond what their own hairline allows
+    * Wrap the TARGET's actual skull shape and head size (not the model's)
+    * Cast soft, physically correct shadows on the TARGET's forehead and neck using the TARGET photo's light direction and color temperature
+    * Show strand-level detail at the hairline (baby hairs, individual strands) so the transition from skin to hair is photoreal, not a pasted mask
+    * Leave the ears exactly as the TARGET's ears — do not reshape them to match the model
+
+  STEP D — FORBIDDEN OPERATIONS:
+  * Do NOT swap, morph, or "beautify" the face
+  * Do NOT borrow the model's forehead, eyebrows, eyes, nose, mouth, jawline, ears, or skin tone
+  * Do NOT shift the hairline up/down to match the model's forehead height
+  * Do NOT paste the model's hair as a flat 2D layer
+  * Do NOT change the head's tilt or angle to match the model
+
+  VERIFICATION CHECK before output: face landmarks match TARGET 1:1, hair starts at TARGET's hairline, lighting on hair matches TARGET photo. If any check fails, redo.`
+      : `- HAIRSTYLE PRESERVATION (STRICT) + FACE LOCK: Keep the TARGET PERSON's hair AND face PIXEL-IDENTICAL to their original photo (same hairline, color, length, style, texture, parting, volume; same eyes, brows, nose, mouth, jaw, ears, skin). Do NOT copy, blend, or take inspiration from the model's hair or face under any circumstance.`;
 
     const hatInstruction = includeHat
       ? `- HAT/HEADWEAR TRANSFER ENABLED: If the MODEL is wearing a hat, cap, helmet, beanie, or any headwear, place that EXACT headwear on the TARGET PERSON's head (same shape, color, material, logo, angle). Fit it naturally to the target's head size and the target's lighting. If the model has no headwear, do not add any.`
