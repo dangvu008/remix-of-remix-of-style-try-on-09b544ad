@@ -110,7 +110,11 @@ serve(async (req) => {
       ? `\n\n!!! TOP-PRIORITY FORCED HEADWEAR SUPPRESSION !!!\nThe hat option is OFF. Therefore ALL headwear from the MODEL is a banned object, not an accessory to transfer. Completely ignore and remove every model-derived hat, cap, helmet, hard hat, beanie, hood, visor, headband, turban, scarf, crown, brim, strap, logo, edge, shadow, indentation, or headwear silhouette. Only transfer clothing below the head/neck plus hairstyle only if explicitly enabled. The output MUST NOT contain any model headwear, even when the model is obviously wearing it.\n`
       : '';
 
-    const prompt = `OUTFIT TRANSFER - TWO-PHASE PROCESS${headRule}
+    const faceSafetyRule = (includeHairstyle || !includeHat)
+      ? `\n\n!!! FACE SAFETY MASK — EYES/FACE ARE READ-ONLY PIXELS !!!\nBecause this request may remove model headwear and/or change hairstyle, create a protected FACE SAFETY MASK from the TARGET PERSON before any generation. This mask includes both eyes, eyelids, iris/pupil color, eye corners, under-eye area, eyebrows, nose, mouth, cheeks, jawline, chin, ears, skin texture, moles/freckles, and exact facial geometry. These pixels are READ-ONLY and must be copied from the TARGET PERSON with no redraw, no smoothing, no beautification, no symmetry correction, no gaze change, and no identity blending.\n\nEYE LOCK (MOST IMPORTANT): The TARGET's eyes must remain pixel-identical: same size, spacing, eyelid folds, gaze direction, iris color, catchlights, eye corners, eyelashes, and under-eye shadows. Do NOT enlarge, sharpen, stylize, rotate, brighten, or replace the eyes. If the eyes differ from the target photo in any way, the output is invalid and must be regenerated.\n\nHEAD EDIT BOUNDARY: Hair and headwear edits may touch only hair/headwear pixels outside the FACE SAFETY MASK. When removing a model hat or applying model hairstyle, blend around the target hairline and skull without crossing into eyes, eyebrows, forehead skin landmarks, ears, or facial features.\n`
+      : '';
+
+    const prompt = `OUTFIT TRANSFER - TWO-PHASE PROCESS${headRule}${faceSafetyRule}
 
 === PHASE 1: STUDY AND MEMORIZE THE TARGET PERSON (HIGHEST PRIORITY) ===
 Look at the TARGET PERSON photo below FIRST. Memorize EVERYTHING about them:
@@ -148,6 +152,8 @@ ${includeHat ? '- ALSO extract any headwear the model is wearing (shape, color, 
    - The face MUST be 100% identical to the TARGET PERSON
    - Same expression, same skin texture, same complexion, same facial structure
    - Even if hairstyle or hat is being changed, the FACE itself never changes
+   - The eyes are the strongest identity anchor: keep TARGET eyes pixel-identical, including eyelids, gaze, iris color, eye spacing, and under-eye shadows
+   - Never redraw the eyes or face to compensate for removed model headwear; reconstruct only hair/headwear boundaries outside the protected face mask
 
 4. HAIR & HEADWEAR:
 ${hairInstruction}
