@@ -98,10 +98,16 @@ serve(async (req) => {
 
     const hatInstruction = includeHat
       ? `- HAT/HEADWEAR TRANSFER ENABLED: If the MODEL is wearing a hat, cap, helmet, beanie, or any headwear, place that EXACT headwear on the TARGET PERSON's head (same shape, color, material, logo, angle). Fit it naturally to the target's head size and the target's lighting. If the model has no headwear, do not add any.`
-      : `- HEADWEAR REMOVAL (STRICT, NON-NEGOTIABLE): The output MUST NOT contain any hat, cap, helmet, hard hat, beanie, hood, headband, or any headwear copied from the MODEL — even if the model is clearly wearing one. The TARGET PERSON's head must appear exactly as in their original photo: if they had no hat originally, the output has NO hat (bare head with their own hair visible). If the target originally wore a hat, keep ONLY the target's original hat unchanged. Treat the model's headwear as if it does not exist.`;
+      : `- FORCED HEADWEAR REMOVAL (ABSOLUTE, NON-NEGOTIABLE): The MODEL's hat/cap/helmet/beanie/hood/headband/visor/crown/turban/scarf or ANY object touching, covering, wrapping, shadowing, or sitting on the MODEL's head is a FORBIDDEN OBJECT and must be fully erased from the transfer.
+  * This rule applies even when the MODEL is very clearly wearing headwear, even if it is large, bright, branded, or visually dominant.
+  * DO NOT copy its shape, silhouette, color, logo, rim, brim, straps, buckles, shadow, compression marks, hair dents, or any implied outline.
+  * Treat the model's headwear as transparent/air during extraction. It is NOT part of the clothing outfit.
+  * If the model headwear hides hair/forehead/ears in the source, DO NOT hallucinate it onto the target. Reconstruct the TARGET head region only from the TARGET image and hairstyle option.
+  * If the TARGET originally has no hat, the output must show no hat at all. If the TARGET originally has their own headwear, keep ONLY the TARGET's original headwear unchanged.
+  * FINAL NEGATIVE CHECK: before output, scan the whole image for any model-derived headwear artifact. If any cap/helmet/hat/hood/headband/visor/brim/strap remains, the output is INVALID and must be regenerated without it.`;
 
-    const headRule = !includeHairstyle && !includeHat
-      ? `\n\n!!! TOP-PRIORITY HEAD RULE !!!\nThe TARGET PERSON's ENTIRE HEAD (face + hair + any original headwear) must be reproduced 1:1 from their photo. The MODEL's head, hair, and any helmet/hat/cap they wear must be COMPLETELY IGNORED. Only clothing on the torso, legs, and feet is transferred. If the model wears a hard hat or helmet, the output MUST NOT show it.\n`
+    const headRule = !includeHat
+      ? `\n\n!!! TOP-PRIORITY FORCED HEADWEAR SUPPRESSION !!!\nThe hat option is OFF. Therefore ALL headwear from the MODEL is a banned object, not an accessory to transfer. Completely ignore and remove every model-derived hat, cap, helmet, hard hat, beanie, hood, visor, headband, turban, scarf, crown, brim, strap, logo, edge, shadow, indentation, or headwear silhouette. Only transfer clothing below the head/neck plus hairstyle only if explicitly enabled. The output MUST NOT contain any model headwear, even when the model is obviously wearing it.\n`
       : '';
 
     const prompt = `OUTFIT TRANSFER - TWO-PHASE PROCESS${headRule}
@@ -123,7 +129,7 @@ From the MODEL PHOTO, extract:
 - If the clothing is smooth/matte fabric, output MUST show smooth/matte fabric. If it's denim, output MUST show denim texture.
 - Do NOT substitute or approximate materials. A smooth navy jacket is NOT the same as a denim jacket.
 ${includeHairstyle ? '- ALSO extract the model\'s hairstyle (cut, length, color, texture, parting)' : '- Do NOT extract the model\'s hair'}
-${includeHat ? '- ALSO extract any headwear the model is wearing (shape, color, material, logos)' : '- Do NOT extract the model\'s headwear'}
+${includeHat ? '- ALSO extract any headwear the model is wearing (shape, color, material, logos)' : '- ABSOLUTELY DO NOT extract the model\'s headwear. Mask it out as a forbidden object before analyzing the outfit; ignore its shape, colors, logos, brim/edge, straps, shadows, and silhouette.'}
 - Do NOT extract the model's body shape, height, muscularity, face, or pose
 - The model photo is PURELY a reference. Ignore their body and face completely.
 
