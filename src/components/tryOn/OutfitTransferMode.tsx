@@ -280,7 +280,7 @@ export const OutfitTransferMode = () => {
       compressImageForAI(modelImage, 1024, 1024, 0.85),
     ]);
 
-    const result = await processOutfitTransfer(compressedBody, compressedModel, { includeHairstyle, includeHat });
+    const result = await processOutfitTransfer(compressedBody, compressedModel, { includeHairstyle, includeHat, eyeLockStrict });
 
     if (result?.success && result.generatedImage) {
       setResultImage(result.generatedImage);
