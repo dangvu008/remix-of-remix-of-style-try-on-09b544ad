@@ -174,7 +174,7 @@ ${hatInstruction}
 
 OUTPUT: ONE photorealistic image of the TARGET PERSON in their original pose, with the model's outfit${includeHairstyle ? ' and hairstyle' : ''}${includeHat ? ' and headwear' : ''} applied. The person must be 100% recognizable as themselves (same face).`;
 
-    const contentArray = [
+    const baseContentArray = [
       { type: "text", text: prompt },
       { type: "text", text: "=== TARGET PERSON (STUDY THIS PERSON FIRST - memorize their face, body, and pose) ===" },
       { type: "image_url", image_url: { url: bodyImage } },
@@ -189,93 +189,139 @@ OUTPUT: ONE photorealistic image of the TARGET PERSON in their original pose, wi
       "google/gemini-3-pro-image-preview",
     ];
 
-    for (let i = 0; i < models.length; i++) {
-      const model = models[i];
-      console.log(`Attempt ${i + 1}/${models.length} with model: ${model}`);
+    async function renderOnce(extraPromptBlock: string | null): Promise<{ ok: true; image: string; message: string } | { ok: false; status?: number; error: string }> {
+      const contentArray = extraPromptBlock
+        ? [{ type: "text", text: extraPromptBlock }, ...baseContentArray]
+        : baseContentArray;
 
-      const response = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
-        method: "POST",
-        headers: {
-          Authorization: `Bearer ${LOVABLE_API_KEY}`,
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          model,
-          messages: [{ role: "user", content: contentArray }],
-          modalities: ["image", "text"],
-        }),
-      });
+      for (let i = 0; i < models.length; i++) {
+        const model = models[i];
+        console.log(`Render with model: ${model}`);
 
-      if (!response.ok) {
-        const errorText = await response.text();
-        console.error('AI Gateway error:', response.status, errorText);
-
-        if (response.status === 429) {
-          return new Response(
-            JSON.stringify({ success: false, code: 429, error: 'Quá nhiều yêu cầu, vui lòng thử lại sau.' }),
-            { status: 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-          );
-        }
-        if (response.status === 402) {
-          return new Response(
-            JSON.stringify({ success: false, code: 402, error: 'Hết hạn mức sử dụng AI, vui lòng nạp thêm credits.' }),
-            { status: 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-          );
-        }
-
-        if (i < models.length - 1) continue;
-
-        return new Response(
-          JSON.stringify({ success: false, error: `AI Gateway error: ${response.status}` }),
-          { status: 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-        );
-      }
-
-      const responseText = await response.text();
-      if (!responseText || responseText.trim() === '') {
-        if (i < models.length - 1) continue;
-        return new Response(
-          JSON.stringify({ success: false, error: 'AI trả về kết quả rỗng. Vui lòng thử lại.' }),
-          { status: 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-        );
-      }
-
-      let data;
-      try {
-        data = JSON.parse(responseText);
-      } catch {
-        if (i < models.length - 1) continue;
-        return new Response(
-          JSON.stringify({ success: false, error: 'Không thể đọc kết quả từ AI. Vui lòng thử lại.' }),
-          { status: 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-        );
-      }
-
-      const message = data.choices?.[0]?.message;
-      const generatedImage = message?.images?.[0]?.image_url?.url;
-
-      if (generatedImage) {
-        console.log('Outfit transfer completed successfully');
-        return new Response(
-          JSON.stringify({
-            success: true,
-            generatedImage,
-            message: message?.content || 'Đã chuyển outfit thành công!',
+        const response = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
+          method: "POST",
+          headers: { Authorization: `Bearer ${LOVABLE_API_KEY}`, "Content-Type": "application/json" },
+          body: JSON.stringify({
+            model,
+            messages: [{ role: "user", content: contentArray }],
+            modalities: ["image", "text"],
           }),
-          { headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-        );
+        });
+
+        if (!response.ok) {
+          const errorText = await response.text();
+          console.error('AI Gateway error:', response.status, errorText);
+          if (response.status === 429 || response.status === 402) {
+            return { ok: false, status: response.status, error: response.status === 429 ? 'Quá nhiều yêu cầu, vui lòng thử lại sau.' : 'Hết hạn mức sử dụng AI, vui lòng nạp thêm credits.' };
+          }
+          if (i < models.length - 1) continue;
+          return { ok: false, error: `AI Gateway error: ${response.status}` };
+        }
+
+        const responseText = await response.text();
+        if (!responseText || responseText.trim() === '') {
+          if (i < models.length - 1) continue;
+          return { ok: false, error: 'AI trả về kết quả rỗng. Vui lòng thử lại.' };
+        }
+        let data;
+        try { data = JSON.parse(responseText); } catch {
+          if (i < models.length - 1) continue;
+          return { ok: false, error: 'Không thể đọc kết quả từ AI. Vui lòng thử lại.' };
+        }
+        const message = data.choices?.[0]?.message;
+        const generatedImage = message?.images?.[0]?.image_url?.url;
+        if (generatedImage) return { ok: true, image: generatedImage, message: message?.content || 'Đã chuyển outfit thành công!' };
+        if (i < models.length - 1) continue;
+        return { ok: false, error: 'Không thể tạo hình ảnh. Vui lòng thử lại.' };
+      }
+      return { ok: false, error: 'Không thể tạo hình ảnh. Vui lòng thử lại.' };
+    }
+
+    async function evaluateEyeFidelity(targetUrl: string, outputUrl: string): Promise<{ score: number; passed: boolean; issues: string[] } | null> {
+      try {
+        const evalPrompt = `You are a strict face-identity auditor. Compare the EYE REGION ONLY (both eyes: eyelids, iris color, eye shape, gaze direction, eye spacing, eye corners, under-eye area) between the TARGET image and the OUTPUT image. Ignore hair, clothing, background, lighting.
+
+Respond ONLY with compact JSON, no markdown:
+{"eye_identity_score": 0-100, "iris_color_match": true|false, "eye_shape_match": true|false, "gaze_match": true|false, "size_position_match": true|false, "issues": ["short issue strings"]}
+
+Pass: eye_identity_score >= 85 AND all four flags true.`;
+
+        const resp = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
+          method: "POST",
+          headers: { Authorization: `Bearer ${LOVABLE_API_KEY}`, "Content-Type": "application/json" },
+          body: JSON.stringify({
+            model: "google/gemini-2.5-flash",
+            messages: [{
+              role: "user",
+              content: [
+                { type: "text", text: evalPrompt },
+                { type: "text", text: "TARGET (ground truth):" },
+                { type: "image_url", image_url: { url: targetUrl } },
+                { type: "text", text: "OUTPUT (to verify):" },
+                { type: "image_url", image_url: { url: outputUrl } },
+              ],
+            }],
+          }),
+        });
+        if (!resp.ok) { console.warn('Eye check skipped, status', resp.status); return null; }
+        const data = await resp.json();
+        const text: string = data?.choices?.[0]?.message?.content ?? '';
+        const jsonMatch = text.match(/\{[\s\S]*\}/);
+        if (!jsonMatch) { console.warn('Eye check skipped, no JSON'); return null; }
+        const parsed = JSON.parse(jsonMatch[0]);
+        const score = Number(parsed.eye_identity_score ?? 0);
+        const flagsOk = parsed.iris_color_match && parsed.eye_shape_match && parsed.gaze_match && parsed.size_position_match;
+        const issues: string[] = Array.isArray(parsed.issues) ? parsed.issues.map(String) : [];
+        return { score, passed: score >= 85 && !!flagsOk, issues };
+      } catch (e) {
+        console.warn('Eye check error:', e);
+        return null;
+      }
+    }
+
+    const MAX_RENDERS = strictEyeLock ? 3 : 1;
+    let best: { image: string; message: string; score: number } | null = null;
+    let lastEyeCheck: { score: number; passed: boolean; issues: string[]; attempts: number } | null = null;
+    let lastError: { status?: number; error: string } | null = null;
+
+    for (let attempt = 1; attempt <= MAX_RENDERS; attempt++) {
+      const extra = attempt > 1 && lastEyeCheck
+        ? `!!! EYE REGRESSION CORRECTION (attempt ${attempt}) !!!\nThe previous render altered the TARGET's eyes. Detected issues: ${lastEyeCheck.issues.join('; ') || 'eye identity drift'}. You MUST copy the eye region (eyelids, iris color/pattern, pupil, eye shape, eye corners, gaze direction, eye spacing, eyelashes, under-eye shadows) PIXEL-IDENTICALLY from the TARGET photo. Do not redraw, smooth, beautify, recolor, or change gaze. Treat eye pixels as read-only.\n\n`
+        : null;
+
+      const r = await renderOnce(extra);
+      if (!r.ok) {
+        lastError = { status: r.status, error: r.error };
+        if (r.status === 429 || r.status === 402) break;
+        continue;
       }
 
-      if (i < models.length - 1) continue;
+      if (!strictEyeLock) {
+        best = { image: r.image, message: r.message, score: 100 };
+        break;
+      }
 
+      const check = await evaluateEyeFidelity(bodyImage, r.image);
+      if (!check) {
+        best = { image: r.image, message: r.message, score: 0 };
+        lastEyeCheck = { score: 0, passed: true, issues: ['eye-check unavailable'], attempts: attempt };
+        break;
+      }
+      lastEyeCheck = { ...check, attempts: attempt };
+      if (!best || check.score > best.score) best = { image: r.image, message: r.message, score: check.score };
+      if (check.passed) break;
+      console.log(`Eye check failed (score=${check.score}) attempt ${attempt}`);
+    }
+
+    if (best) {
       return new Response(
-        JSON.stringify({ success: false, error: 'Không thể tạo hình ảnh. Vui lòng thử lại.' }),
-        { status: 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+        JSON.stringify({ success: true, generatedImage: best.image, message: best.message, eyeCheck: lastEyeCheck }),
+        { headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
       );
     }
 
     return new Response(
-      JSON.stringify({ success: false, error: 'Không thể tạo hình ảnh. Vui lòng thử lại.' }),
+      JSON.stringify({ success: false, code: lastError?.status, error: lastError?.error || 'Không thể tạo hình ảnh. Vui lòng thử lại.' }),
       { status: 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
     );
 
