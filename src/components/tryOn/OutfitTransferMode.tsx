@@ -662,7 +662,7 @@ function useOutfitTransferAI() {
   const processOutfitTransfer = async (
     bodyImage: string,
     modelImage: string,
-    options?: { includeHairstyle?: boolean; includeHat?: boolean }
+    options?: { includeHairstyle?: boolean; includeHat?: boolean; eyeLockStrict?: boolean }
   ) => {
     setIsTransferring(true);
     updateProgress('uploading', 10, 'Đang gửi dữ liệu...');
@@ -678,7 +678,13 @@ function useOutfitTransferAI() {
 
       const { supabase } = await import('@/integrations/supabase/client');
       const { data, error } = await supabase.functions.invoke('outfit-transfer', {
-        body: { bodyImage, modelImage, includeHairstyle: !!options?.includeHairstyle, includeHat: !!options?.includeHat },
+        body: {
+          bodyImage,
+          modelImage,
+          includeHairstyle: !!options?.includeHairstyle,
+          includeHat: !!options?.includeHat,
+          eyeLockStrict: options?.eyeLockStrict !== false,
+        },
       });
 
       clearInterval(progressInterval);
