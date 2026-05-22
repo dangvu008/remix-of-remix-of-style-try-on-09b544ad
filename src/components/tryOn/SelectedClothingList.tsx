@@ -16,7 +16,7 @@ interface SelectedClothingListProps {
   onAddClothingForCategory?: (category: ClothingCategory) => void;
 }
 
-type OutfitCategory = 'top' | 'bottom' | 'dress' | 'shoes' | 'accessory';
+type OutfitCategory = 'top' | 'bottom' | 'dress' | 'shoes' | 'accessory' | 'hair_hat';
 
 const outfitSlots: { category: OutfitCategory; labelKey: TranslationKey; icon: React.ElementType }[] = [
   { category: 'top', labelKey: 'slot_top', icon: Shirt },
@@ -24,6 +24,7 @@ const outfitSlots: { category: OutfitCategory; labelKey: TranslationKey; icon: R
   { category: 'dress', labelKey: 'slot_dress', icon: Crown },
   { category: 'shoes', labelKey: 'slot_shoes', icon: Footprints },
   { category: 'accessory', labelKey: 'slot_accessory', icon: Glasses },
+  { category: 'hair_hat', labelKey: 'slot_hair_hat', icon: HardHat },
 ];
 
 // Common colors with their display names
