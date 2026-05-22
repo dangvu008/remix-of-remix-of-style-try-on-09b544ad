@@ -294,9 +294,9 @@ Pass: eye_identity_score >= 85 AND all four flags true.`;
       }
     }
 
-    // Only run eye fidelity check + auto re-render when the head region is being modified (hair/hat).
-    // For standard outfit changes, skip to save credits/latency.
-    const shouldRunEyeCheck = strictEyeLock && hasHairHat;
+    // Only run eye fidelity check + auto re-render when the head region is being modified (hair/hat)
+    // AND the eyes are actually visible in the original (skip when eyewear covers them).
+    const shouldRunEyeCheck = strictEyeLock && hasHairHat && !hasEyewear;
     const MAX_RENDERS = shouldRunEyeCheck && autoRetry ? 3 : 1;
 
     let best: { image: string; message: string; score: number } | null = null;
