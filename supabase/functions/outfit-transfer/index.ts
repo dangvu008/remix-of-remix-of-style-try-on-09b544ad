@@ -280,7 +280,7 @@ Pass: eye_identity_score >= 85 AND all four flags true.`;
       }
     }
 
-    const MAX_RENDERS = strictEyeLock ? 3 : 1;
+    const MAX_RENDERS = strictEyeLock && autoRetry ? 3 : 1;
     let best: { image: string; message: string; score: number } | null = null;
     let lastEyeCheck: { score: number; passed: boolean; issues: string[]; attempts: number } | null = null;
     let lastError: { status?: number; error: string } | null = null;
