@@ -56,6 +56,7 @@ export const OutfitTransferMode = () => {
   const [includeHairstyle, setIncludeHairstyle] = useState(false);
   const [includeHat, setIncludeHat] = useState(false);
   const [eyeLockStrict, setEyeLockStrict] = useState(true);
+  const [autoRetryOnEyeFail, setAutoRetryOnEyeFail] = useState(true);
 
   const bodyInputRef = useRef<HTMLInputElement>(null);
   const modelInputRef = useRef<HTMLInputElement>(null);
