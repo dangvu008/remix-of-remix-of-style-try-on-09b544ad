@@ -1,5 +1,5 @@
 import { ClothingItem, ClothingCategory } from '@/types/clothing';
-import { X, Sparkles, Filter, Plus, Shirt, Square, Crown, Footprints, Glasses, Upload } from 'lucide-react';
+import { X, Sparkles, Filter, Plus, Shirt, Square, Crown, Footprints, Glasses, HardHat, Upload } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useState, useEffect, useRef, forwardRef } from 'react';
 import confetti from 'canvas-confetti';
