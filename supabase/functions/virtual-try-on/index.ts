@@ -71,14 +71,20 @@ serve(async (req) => {
 YOU MUST FOLLOW THESE RULES EXACTLY:
 
 1. IDENTITY PRESERVATION (CRITICAL):
-   - Keep the EXACT same face, hair, skin tone, body shape from the original photo
+   - Keep the EXACT same face, skin tone, body shape from the original photo
    - Keep the EXACT same pose and background
+   - ${hasHairHat
+       ? "HAIR/HEADWEAR: A hair/hat reference is provided — REPLACE the original hair or add the headwear EXACTLY as shown in that reference. Do NOT keep the original hairstyle."
+       : "Keep the EXACT same hair from the original photo (no hairstyle changes)."}
 
 2. CLOTHING PLACEMENT (CRITICAL):
    - SHOES must be WORN ON THE FEET of the person, NOT floating or placed beside them
    - TOPS/SHIRTS must replace the current top the person is wearing
    - BOTTOMS/PANTS must replace the current bottom the person is wearing
-   - ACCESSORIES must be worn properly (hats on head, bags on shoulder, etc.)
+   - ACCESSORIES must be worn properly (bags on shoulder, glasses on face, etc.)
+   - HAIR/HAT items MUST BE WORN ON THE HEAD:
+       * If it is a HAT/CAP/BEANIE/HEADWEAR: place it naturally on the head, correct angle, do not cover the face, let natural hair show beneath where appropriate.
+       * If it is a HAIRSTYLE/WIG/HAIR REFERENCE: REPLACE the person's current hairstyle with the reference hairstyle (same length, shape, color, texture, parting) while keeping face, hairline transition, and skin tone natural.
 
 3. COLOR & DESIGN ACCURACY (CRITICAL):
    - Each clothing item MUST have the EXACT SAME COLOR as shown in its reference image
