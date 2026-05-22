@@ -676,7 +676,7 @@ function useOutfitTransferAI() {
   const processOutfitTransfer = async (
     bodyImage: string,
     modelImage: string,
-    options?: { includeHairstyle?: boolean; includeHat?: boolean; eyeLockStrict?: boolean }
+    options?: { includeHairstyle?: boolean; includeHat?: boolean; eyeLockStrict?: boolean; autoRetryOnEyeFail?: boolean }
   ) => {
     setIsTransferring(true);
     updateProgress('uploading', 10, 'Đang gửi dữ liệu...');
@@ -698,6 +698,7 @@ function useOutfitTransferAI() {
           includeHairstyle: !!options?.includeHairstyle,
           includeHat: !!options?.includeHat,
           eyeLockStrict: options?.eyeLockStrict !== false,
+          autoRetryOnEyeFail: options?.autoRetryOnEyeFail !== false,
         },
       });
 
