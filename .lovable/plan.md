@@ -1,78 +1,52 @@
+## Mục tiêu
+Thêm ô slot thứ 6 **"Tóc/Mũ"** vào lưới chọn trang phục trên Try-On, cho phép user upload ảnh kiểu tóc hoặc mũ và AI sẽ áp lên đầu nhân vật khi render.
 
+## Thay đổi
 
-# Tối ưu chi phí AI & Hệ thống Gem (không miễn phí)
+### 1. Kiểu dữ liệu
+**`src/types/clothing.ts`**
+- Thêm `'hair_hat'` vào union `ClothingCategory`.
 
-## Tối ưu Model AI
+### 2. Lưới slot UI (mở rộng 5 → 6 ô)
+**`src/components/tryOn/SelectedClothingList.tsx`**
+- Thêm slot `{ category: 'hair_hat', labelKey: 'slot_hair_hat', icon: HardHat }` (dùng icon `HardHat` hoặc `Scissors` từ lucide-react) vào mảng `outfitSlots`.
+- Đổi `grid grid-cols-5` → `grid grid-cols-6 gap-1.5` để giữ kích thước ô hợp lý trên mobile.
+- Logic upload / chọn / popover của các slot khác tự động áp dụng cho slot mới (không phải sửa).
 
-| Function | Hiện tại | Đề xuất | Tiết kiệm |
-|---|---|---|---|
-| analyze-body-image | gemini-2.5-flash | **gemini-2.5-flash-lite** | ~75% |
-| analyze-clothing-image | gemini-2.5-flash | **gemini-2.5-flash-lite** | ~75% |
-| analyze-outfit-items | gpt-4o-mini (broken) | **gemini-2.5-flash-lite** via Lovable Gateway | Fix + tối ưu |
-| virtual-try-on | gemini-3-pro-image | **gemini-3.1-flash-image** (primary) | ~50% |
-| edit-try-on-result | gemini-3-pro-image | **gemini-3.1-flash-image** | ~50% |
-| outfit-transfer | gemini-3.1-flash-image | Giữ nguyên | Đã tối ưu |
+**`src/pages/TryOnPage.tsx`**
+- Thêm `{ id: 'hair_hat', icon: HardHat, label: 'Tóc/Mũ' }` vào `categories`.
+- Import icon mới ở dòng `lucide-react`.
 
-## Bảng giá Gem (không có miễn phí)
+### 3. Đa ngôn ngữ
+**`src/i18n/translations.ts`**
+- Thêm key `slot_hair_hat` cho cả 6 ngôn ngữ: VI "Tóc/Mũ", EN "Hair/Hat", v.v.
+- Thêm `msg_clothing_category_hair_hat`.
 
-```text
-Giá thao tác:
-┌──────────────────────┬────────┐
-│ Thao tác             │ Gems   │
-├──────────────────────┼────────┤
-│ Thử đồ (try-on)     │ 10     │
-│ Copy Outfit          │ 10     │
-│ Chỉnh sửa kết quả   │ 8      │
-│ Phân tích outfit     │ 1      │
-└──────────────────────┴────────┘
+### 4. Upload & phân loại AI
+**`supabase/functions/analyze-clothing-image/index.ts`**
+- Bổ sung `'hair_hat'` vào danh sách category mà AI có thể trả về; mô tả rõ "wig, hairpiece, hat, cap, beanie, headwear".
+- Map AI output → app category (case `hair_hat`).
 
-Gói mua:
-┌──────────────┬────────┬──────────┐
-│ Gói          │ Gems   │ Giá bán  │
-├──────────────┼────────┼──────────┤
-│ Starter      │ 50     │ $1.99    │
-│ Basic        │ 150    │ $4.99    │
-│ Pro          │ 500    │ $14.99   │
-│ Unlimited    │ 2000   │ $49.99   │
-└──────────────┴────────┴──────────┘
+**`src/components/clothing/SelectCategoryDialog.tsx`**
+- Thêm tuỳ chọn "Tóc/Mũ" để user chỉnh thủ công khi AI sai.
 
-Không có gem miễn phí hàng ngày.
-Không có gem tặng khi đăng ký.
-Người dùng phải mua gem trước khi sử dụng bất kỳ tính năng AI nào.
-```
+### 5. Prompt render (quan trọng)
+**`supabase/functions/virtual-try-on/index.ts`**
+- Trong `basePrompt`: thêm rule mới
+  - Nếu có item `hair_hat`:
+    - **Mũ**: đặt đúng tư thế trên đầu, không che mặt, giữ tóc lộ tự nhiên dưới mũ.
+    - **Tóc giả/kiểu tóc**: thay thế kiểu tóc hiện tại bằng kiểu tóc trong ảnh tham chiếu, giữ nguyên màu da, đường viền tóc, khuôn mặt.
+  - Nới lỏng rule "keep EXACT same hair" → "keep same hair UNLESS a hair/hat reference is provided".
+- Trong vòng lặp `items.forEach`: thêm nhánh `if (category === 'hair_hat')` để in placement instruction riêng ("MUST BE WORN ON THE HEAD").
+- Truyền `category` của item xuống edge function (hiện chỉ truyền `name`, `imageUrl` — sửa `processVirtualTryOn` & `useAITryOn` để gửi kèm `category`).
 
-## Triển khai
+**`supabase/functions/outfit-transfer/index.ts`** (Copy Outfit mode)
+- Áp dụng tương tự để khi outfit mẫu có mũ/tóc thì transfer chính xác.
 
-### Bước 1: Tối ưu 5 edge functions
-- Đổi model phân tích sang `gemini-2.5-flash-lite`
-- Đổi model sinh ảnh sang `gemini-3.1-flash-image-preview` (primary)
-- Fix `analyze-outfit-items` dùng Lovable AI Gateway thay OpenAI trực tiếp
+### 6. Cập nhật bộ nhớ
+- Update `mem://features/user-clothing-management` để ghi nhận category `hair_hat`.
 
-### Bước 2: Database - 3 bảng mới
-- **user_gems**: user_id (unique), balance (default 0), created_at, updated_at
-- **gem_transactions**: user_id, amount, type (purchase/spend/refund), action, metadata, created_at
-- **gem_packages**: id, name, gems, price_usd, is_active
-- RLS: users chỉ xem/thao tác data của mình
-- Seed 4 gói mặc định
-
-### Bước 3: Edge function `check-and-deduct-gems`
-- Nhận: user_id, action (try-on/transfer/edit/analyze), gem_cost
-- Kiểm tra balance >= cost
-- Trừ gem atomically (transaction)
-- Trả về success/insufficient_gems
-- Hoàn gem nếu AI fail
-
-### Bước 4: Frontend
-- **GemBalance** component trên Header (hiện số gem)
-- **BuyGemsDialog**: chọn gói, thanh toán (placeholder cho Stripe)
-- **InsufficientGemsDialog**: khi không đủ gem, gợi ý mua
-- Tích hợp kiểm tra gem trước mỗi thao tác AI trong `useAITryOn`, `OutfitTransferMode`
-- Trang lịch sử giao dịch gem
-
-### Chi tiết kỹ thuật
-- Sửa: 5 edge functions (model optimization)
-- Tạo mới: 1 edge function (`check-and-deduct-gems`)
-- Migration: 3 bảng + seed data
-- Components mới: GemBalance, BuyGemsDialog, InsufficientGemsDialog
-- Hooks mới: useUserGems, useGemTransaction
-
+## Phạm vi
+- Chỉ thêm slot mới, không sửa luồng try-on / gem / auth hiện tại.
+- Không thêm UI mới ngoài 1 ô slot + 1 mục trong dialog chọn category.
+- Tương thích ngược: items cũ không có category `hair_hat` không bị ảnh hưởng.
