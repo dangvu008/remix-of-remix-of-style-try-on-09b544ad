@@ -296,6 +296,22 @@ export const AddClothingDialog = ({
           </Tabs>
         </div>
       </div>
+
+      {cropDialog && (
+        <ImageCropDialog
+          isOpen={!!cropDialog}
+          onClose={() => setCropDialog(null)}
+          imageSrc={cropDialog.image}
+          title="Chọn vùng Tóc/Mũ"
+          description="Cắt sát vùng đầu chứa kiểu tóc hoặc mũ để AI nhận diện chính xác hơn"
+          onCropComplete={async (cropped) => {
+            const name = cropDialog.sourceName;
+            setCropDialog(null);
+            setPreviewImage(cropped);
+            await processClothingImage(cropped, name);
+          }}
+        />
+      )}
     </div>
   );
 };
