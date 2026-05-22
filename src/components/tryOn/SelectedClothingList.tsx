@@ -308,13 +308,15 @@ export const SelectedClothingList = forwardRef<HTMLDivElement, SelectedClothingL
                     <div className="p-3 border-b border-border flex items-center justify-between bg-muted/30 rounded-t-xl">
                       <p className="text-sm font-semibold text-foreground">{t(slot.labelKey)}</p>
                       <div className="flex items-center gap-2">
-                        <button
-                          onClick={(e) => handleUploadForCategory(slot.category, e)}
-                          className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-primary text-primary-foreground text-xs font-medium hover:bg-primary/90 transition-colors"
-                        >
-                          <Upload size={12} />
-                          Upload
-                        </button>
+                        {categoryClothing.length > 0 && (
+                          <button
+                            onClick={(e) => handleUploadForCategory(slot.category, e)}
+                            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-primary text-primary-foreground text-xs font-medium hover:bg-primary/90 transition-colors"
+                          >
+                            <Upload size={12} />
+                            Upload
+                          </button>
+                        )}
                         <button
                           onClick={(e) => {
                             e.stopPropagation();
