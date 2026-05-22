@@ -126,6 +126,9 @@ OUTPUT: Generate ONE photorealistic image showing the person WEARING all specifi
       } else if (itemType.includes('quần') || itemType.includes('pant') || itemType.includes('short') || itemType.includes('jean')) {
         placement = "replace current bottom clothing";
       }
+      if ((item.category || '').toLowerCase() === 'hair_hat') {
+        placement = "MUST BE WORN ON THE HEAD — if it is a hat/cap/beanie, place naturally on head; if it is a hairstyle/wig reference, REPLACE the person's current hairstyle with this exact one (length, shape, color, texture)";
+      }
       contentArray.push({ type: "text", text: `ITEM ${idx + 1}: "${item.name}" - ${placement}. Use EXACT color from this image:` });
       contentArray.push({ type: "image_url", image_url: { url: item.imageUrl } });
     });
