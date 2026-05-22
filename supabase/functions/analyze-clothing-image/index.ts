@@ -79,7 +79,7 @@ serve(async (req) => {
   try {
     console.log('Analyzing clothing image...');
 
-    const { imageBase64 } = await req.json();
+    const { imageBase64, expectedCategory } = await req.json();
     
     if (!imageBase64) {
       return new Response(
@@ -87,6 +87,7 @@ serve(async (req) => {
         { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
       );
     }
+    const isHairHat = expectedCategory === 'hair_hat';
 
     const LOVABLE_API_KEY = Deno.env.get('LOVABLE_API_KEY');
     if (!LOVABLE_API_KEY) {
@@ -97,13 +98,17 @@ serve(async (req) => {
     const learningContext = await getLearningContext();
     console.log('Learning context loaded:', learningContext ? 'Yes' : 'No');
 
+    const hairHatHint = isHairHat
+      ? `\n\nUSER HINT: The user explicitly selected the "HAIR / HAT" slot. The image is EXPECTED to show a hairstyle reference, a wig, a hat, cap, beanie, or any headwear. It may be SHOWN ON A HEAD, MANNEQUIN, OR PERSON — this is NORMAL and acceptable. Set isClothing=true, isFullyVisible=true, isFolded=false. Set category="hair_hat". Do NOT flag "worn_by_person", "folded", "partially_visible", or "multiple_items" for these images. Only flag genuine quality issues (too_blurry, bad_lighting, too_small, not_clothing if it is clearly unrelated like a landscape).`
+      : '';
+
     const prompt = `Analyze this image and determine if it shows a clothing item or fashion accessory suitable for virtual try-on. Provide a JSON response with the following structure:
 {
-  "isClothing": boolean (true if image shows clothing, shoes, or fashion accessory),
+  "isClothing": boolean (true if image shows clothing, shoes, fashion accessory, hairstyle, or headwear),
   "isFullyVisible": boolean (true if the item is fully spread out, opened, and completely visible - NOT folded, crumpled, or partially hidden),
   "isFolded": boolean (true if the clothing is folded, rolled up, or not in a displayable state),
   "category": "top" | "bottom" | "dress" | "shoes" | "accessory" | "hair_hat" | "unknown",
-  "subcategory": string (e.g., "t-shirt", "jeans", "sneakers", "handbag", "necklace", etc.),
+  "subcategory": string (e.g., "t-shirt", "jeans", "sneakers", "handbag", "necklace", "baseball cap", "long wavy hair", etc.),
   "color": string (primary color of the item),
   "pattern": string (e.g., "solid", "striped", "floral", "checkered", "graphic", etc.),
   "quality": "good" | "acceptable" | "poor",
@@ -113,13 +118,14 @@ serve(async (req) => {
 }
 
 CRITICAL CHECKS:
-1. Is it clothing/accessory? If not, isClothing = false
+1. Is it clothing/accessory/hair/headwear? If not, isClothing = false
 2. Is the item FULLY SPREAD OUT and OPENED? 
    - For tops: Should be laid flat showing front/back, not folded
    - For pants: Should be laid flat showing full length, not folded
    - For dresses: Should be hung or laid flat, fully visible
    - For shoes: Should show the full shoe, not in a box
-   - If folded, crumpled, stacked, or in packaging: isFolded = true, isFullyVisible = false
+   - For hair_hat: SKIP this check — hair/hats are commonly shown worn on head, mannequin, or styled
+   - If folded, crumpled, stacked, or in packaging (and NOT hair_hat): isFolded = true, isFullyVisible = false
 
 ISSUES to detect and add to the array:
 - "folded" - Item is folded or rolled up
@@ -127,7 +133,7 @@ ISSUES to detect and add to the array:
 - "partially_visible" - Only part of the item is visible
 - "in_packaging" - Item is still in packaging/box
 - "multiple_items" - Multiple clothing items in one image
-- "worn_by_person" - Item is being worn (not flat display)
+- "worn_by_person" - Item is being worn (skip for hair_hat)
 - "too_blurry" - Image is too blurry
 - "bad_lighting" - Poor lighting makes details hard to see
 - "too_small" - Item appears too small/far away
@@ -139,14 +145,14 @@ Category definitions:
 - "bottom": pants, jeans, shorts, skirts
 - "dress": dresses, jumpsuits, rompers, overalls
 - "shoes": all types of footwear
-- "hair_hat": hats, caps, beanies, headwear, wigs, hairpieces, hairstyle reference (anything worn ON the head)
+- "hair_hat": hats, caps, beanies, headwear, wigs, hairpieces, hairstyle references (anything worn ON the head)
 - "accessory": bags, jewelry, scarves, belts, watches, sunglasses (NON-head items)
 
 Quality criteria:
-- "good": Clear image, single item fully opened/spread out, good lighting, white or clean background
+- "good": Clear image, item clearly visible, good lighting, clean background
 - "acceptable": Minor issues but item is clearly recognizable and mostly visible
-- "poor": Folded, blurry, bad lighting, item not clearly visible, or not clothing
-${learningContext}
+- "poor": Blurry, bad lighting, item not clearly visible, or not clothing/hair
+${learningContext}${hairHatHint}
 Only respond with the JSON object, nothing else.`;
 
     const response = await fetch('https://ai.gateway.lovable.dev/v1/chat/completions', {
