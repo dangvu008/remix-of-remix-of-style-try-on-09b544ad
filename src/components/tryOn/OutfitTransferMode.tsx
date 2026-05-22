@@ -604,18 +604,31 @@ export const OutfitTransferMode = () => {
           <span>Sao chép mũ/nón của người mẫu (nếu có)</span>
         </label>
         {(includeHairstyle || !includeHat) && (
-          <label className="flex items-center gap-2 cursor-pointer text-sm text-foreground pt-1 border-t border-border/50 mt-2">
-            <input
-              type="checkbox"
-              checked={eyeLockStrict}
-              onChange={(e) => setEyeLockStrict(e.target.checked)}
-              className="w-4 h-4 rounded border-border accent-primary"
-            />
-            <span>Khóa mắt nghiêm ngặt (giữ mắt y hệt ảnh gốc)</span>
-          </label>
+          <>
+            <label className="flex items-center gap-2 cursor-pointer text-sm text-foreground pt-1 border-t border-border/50 mt-2">
+              <input
+                type="checkbox"
+                checked={eyeLockStrict}
+                onChange={(e) => setEyeLockStrict(e.target.checked)}
+                className="w-4 h-4 rounded border-border accent-primary"
+              />
+              <span>Khóa mắt nghiêm ngặt (giữ mắt y hệt ảnh gốc)</span>
+            </label>
+            {eyeLockStrict && (
+              <label className="flex items-center gap-2 cursor-pointer text-sm text-foreground pl-6">
+                <input
+                  type="checkbox"
+                  checked={autoRetryOnEyeFail}
+                  onChange={(e) => setAutoRetryOnEyeFail(e.target.checked)}
+                  className="w-4 h-4 rounded border-border accent-primary"
+                />
+                <span>Tự động render lại nếu mắt bị thay đổi (tối đa 3 lần)</span>
+              </label>
+            )}
+          </>
         )}
         <p className="text-[11px] text-muted-foreground">
-          Mặc định AI giữ nguyên tóc và bỏ mũ. Bật khóa mắt để tránh mắt bị biến đổi khi gỡ mũ/đổi tóc; tắt nếu muốn AI có thể tinh chỉnh nhẹ vùng mắt.
+          Mặc định AI giữ nguyên tóc và bỏ mũ. Bật khóa mắt để tránh mắt bị biến đổi khi gỡ mũ/đổi tóc; tắt tự động render lại nếu muốn tiết kiệm thời gian và chấp nhận kết quả lần đầu.
         </p>
       </div>
 
