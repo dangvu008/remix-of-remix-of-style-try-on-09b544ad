@@ -125,19 +125,21 @@ export const TryOnHistorySection = ({
 
   if (history.length === 0) {
     return (
-      <section className="py-4 px-4">
-        <div className="flex items-center gap-2 mb-2">
-          <Clock className="w-4 h-4 text-primary" />
-          <h2 className="text-sm font-semibold">{t('tryon_history')}</h2>
+      <section className="py-6 px-4">
+        <div className="flex items-baseline gap-3 mb-4">
+          <h2 className="font-display text-2xl italic font-semibold text-foreground">{t('tryon_history')}</h2>
+          <div className="h-px flex-1 bg-foreground/15" />
         </div>
-        <div className="bg-card border border-border rounded-lg p-4 text-center">
-          <Play className="w-8 h-8 text-muted-foreground mx-auto mb-2" />
-          <p className="text-muted-foreground text-sm mb-3">
+        <div className="bg-secondary/50 border border-border py-10 px-8 text-center">
+          <p className="font-display italic text-base text-muted-foreground mb-5 leading-relaxed">
             {t('no_tryon_yet')}
           </p>
-          <Button onClick={onNavigateToTryOn} size="sm" variant="default">
+          <button
+            onClick={onNavigateToTryOn}
+            className="px-8 py-3 bg-foreground text-background text-[10px] uppercase tracking-[0.25em] font-semibold hover:bg-foreground/85 transition-colors"
+          >
             {t('try_now')}
-          </Button>
+          </button>
         </div>
       </section>
     );
