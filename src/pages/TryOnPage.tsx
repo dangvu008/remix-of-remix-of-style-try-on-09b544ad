@@ -436,15 +436,15 @@ export const TryOnPage = ({ initialItem, reuseBodyImage, reuseClothingItems = []
       compressImageForAI(bodyImage, 1024, 1024, 0.85),
       ...selectedItems.map(item => 
         fetchAndCompressImage(item.imageUrl, 600, 600, 0.75)
-          .then(compressedUrl => ({ imageUrl: compressedUrl, name: item.name }))
+          .then(compressedUrl => ({ imageUrl: compressedUrl, name: item.name, category: item.category }))
           .catch(error => {
             console.error('Error compressing image:', error);
-            return { imageUrl: item.imageUrl, name: item.name };
+            return { imageUrl: item.imageUrl, name: item.name, category: item.category };
           })
       )
     ]);
 
-    const clothingItemsData = compressedClothingResults as Array<{ imageUrl: string; name: string }>;
+    const clothingItemsData = compressedClothingResults as Array<{ imageUrl: string; name: string; category?: string }>;
 
     console.log('Starting AI try-on with compressed images:', clothingItemsData.length, 'items');
     const result = await processVirtualTryOn(compressedBodyImage, clothingItemsData);
