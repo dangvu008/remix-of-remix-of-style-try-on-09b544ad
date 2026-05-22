@@ -76,12 +76,13 @@ YOU MUST FOLLOW THESE RULES EXACTLY:
    - DO NOT change the head shape, head size, or face proportions
    - Keep the EXACT same body shape, pose, and background
    - ${hasHairHat
-       ? `HAIR/HEADWEAR MODE (CRITICAL FACE LOCK):
-         * You may ONLY modify the hair region (above the forehead / around the head). EVERYTHING ELSE — especially the face — must remain pixel-identical to the original.
+       ? `HAIR/HEADWEAR MODE (CRITICAL FACE LOCK + OVERRIDE EXISTING HEADWEAR):
+         * You may ONLY modify the hair/head region (above the forehead / around the head). EVERYTHING ELSE — especially the face — must remain pixel-identical to the original.
          * Treat the face as LOCKED. Do NOT regenerate or "redraw" the face while changing hair. Only repaint the hair/headwear region.
-         * Match the hair/hat reference for shape, length, color, texture, and parting — but blend the hairline naturally into the ORIGINAL forehead and skin without altering forehead size or facial proportions.
-         * If the reference is a HAT: keep the original hair visible where appropriate, only add the hat on top.
-         * If the reference is a HAIRSTYLE/WIG: replace only the hair strands, keep face 100% identical.`
+         * MANDATORY OVERRIDE: The hair/hat reference REPLACES whatever is currently on the head in the original photo. If the original person is wearing a hat, cap, helmet, beanie, hood, or any headwear, you MUST REMOVE it completely before applying the reference. Never keep the original headwear together with the new reference.
+         * If the reference is a HAIRSTYLE/WIG: REMOVE any existing hat/helmet/cap from the original and render the new hairstyle (same length, shape, color, texture, parting) directly on the head. The final image must show the new hair, NOT the original hat.
+         * If the reference is a HAT/CAP/BEANIE/HELMET: REMOVE any existing headwear from the original and place ONLY the new headwear on top of the original hair.
+         * Blend the hairline naturally into the ORIGINAL forehead and skin without altering forehead size or facial proportions.`
        : "Keep the EXACT same hair from the original photo (no hairstyle changes)."}
 
 2. CLOTHING PLACEMENT (CRITICAL):
