@@ -159,7 +159,12 @@ export const AddClothingDialog = ({
       reader.onload = async (event) => {
         const imageDataUrl = event.target?.result as string;
         setPreviewImage(imageDataUrl);
-        await processClothingImage(imageDataUrl, t('add_clothing_from_url'));
+        const sourceName = t('add_clothing_from_url');
+        if (isHairHatSlot) {
+          setCropDialog({ image: imageDataUrl, sourceName });
+          return;
+        }
+        await processClothingImage(imageDataUrl, sourceName);
       };
       reader.readAsDataURL(blob);
     } catch (error) {
