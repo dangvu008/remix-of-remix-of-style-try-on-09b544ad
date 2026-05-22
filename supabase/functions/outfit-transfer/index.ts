@@ -34,8 +34,9 @@ serve(async (req) => {
       );
     }
 
-    const { bodyImage, modelImage, includeHairstyle, includeHat, eyeLockStrict } = await req.json();
+    const { bodyImage, modelImage, includeHairstyle, includeHat, eyeLockStrict, autoRetryOnEyeFail } = await req.json();
     const strictEyeLock = eyeLockStrict !== false; // default true
+    const autoRetry = autoRetryOnEyeFail !== false; // default true
 
     if (!bodyImage || !modelImage) {
       return new Response(
