@@ -43,7 +43,7 @@ serve(async (req) => {
     const { bodyImage, clothingItems } = await req.json();
 
     // Support both single item (legacy) and multiple items
-    const items: Array<{ imageUrl: string; name: string }> = clothingItems || [];
+    const items: Array<{ imageUrl: string; name: string; category?: string }> = clothingItems || [];
 
     if (!bodyImage || items.length === 0) {
       return new Response(
@@ -63,6 +63,7 @@ serve(async (req) => {
     // Build clothing description and image content for the prompt
     const clothingNames = items.map(i => i.name).join(', ');
     const clothingList = items.map((item, idx) => `${idx + 1}. ${item.name}`).join('\n');
+    const hasHairHat = items.some(i => (i.category || '').toLowerCase() === 'hair_hat');
 
     // Use Lovable AI Gateway with improved prompt for accuracy
     const basePrompt = `VIRTUAL CLOTHING TRY-ON - STRICT ACCURACY REQUIRED
