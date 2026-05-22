@@ -70,11 +70,18 @@ serve(async (req) => {
 
 YOU MUST FOLLOW THESE RULES EXACTLY:
 
-1. IDENTITY PRESERVATION (CRITICAL):
-   - Keep the EXACT same face, skin tone, body shape from the original photo
-   - Keep the EXACT same pose and background
+1. IDENTITY PRESERVATION (ABSOLUTELY CRITICAL — DO NOT VIOLATE):
+   - Keep the EXACT same face from the original photo: same facial features, same eyes, same eyebrows, same nose, same mouth, same jawline, same cheekbones, same chin, same ears, same skin tone, same skin texture, same age, same gender, same ethnicity, same facial expression
+   - DO NOT alter, beautify, smooth, slim, or "improve" the face in any way
+   - DO NOT change the head shape, head size, or face proportions
+   - Keep the EXACT same body shape, pose, and background
    - ${hasHairHat
-       ? "HAIR/HEADWEAR: A hair/hat reference is provided — REPLACE the original hair or add the headwear EXACTLY as shown in that reference. Do NOT keep the original hairstyle."
+       ? `HAIR/HEADWEAR MODE (CRITICAL FACE LOCK):
+         * You may ONLY modify the hair region (above the forehead / around the head). EVERYTHING ELSE — especially the face — must remain pixel-identical to the original.
+         * Treat the face as LOCKED. Do NOT regenerate or "redraw" the face while changing hair. Only repaint the hair/headwear region.
+         * Match the hair/hat reference for shape, length, color, texture, and parting — but blend the hairline naturally into the ORIGINAL forehead and skin without altering forehead size or facial proportions.
+         * If the reference is a HAT: keep the original hair visible where appropriate, only add the hat on top.
+         * If the reference is a HAIRSTYLE/WIG: replace only the hair strands, keep face 100% identical.`
        : "Keep the EXACT same hair from the original photo (no hairstyle changes)."}
 
 2. CLOTHING PLACEMENT (CRITICAL):
@@ -82,9 +89,9 @@ YOU MUST FOLLOW THESE RULES EXACTLY:
    - TOPS/SHIRTS must replace the current top the person is wearing
    - BOTTOMS/PANTS must replace the current bottom the person is wearing
    - ACCESSORIES must be worn properly (bags on shoulder, glasses on face, etc.)
-   - HAIR/HAT items MUST BE WORN ON THE HEAD:
-       * If it is a HAT/CAP/BEANIE/HEADWEAR: place it naturally on the head, correct angle, do not cover the face, let natural hair show beneath where appropriate.
-       * If it is a HAIRSTYLE/WIG/HAIR REFERENCE: REPLACE the person's current hairstyle with the reference hairstyle (same length, shape, color, texture, parting) while keeping face, hairline transition, and skin tone natural.
+   - HAIR/HAT items MUST BE WORN ON THE HEAD without changing the face:
+       * If it is a HAT/CAP/BEANIE/HEADWEAR: place it naturally on the head, correct angle, do not cover or alter the face, let natural hair show beneath where appropriate.
+       * If it is a HAIRSTYLE/WIG/HAIR REFERENCE: REPLACE ONLY the hair strands with the reference hairstyle (same length, shape, color, texture, parting). The face, hairline transition, skin tone, and all facial features MUST stay IDENTICAL to the original.
 
 3. COLOR & DESIGN ACCURACY (CRITICAL):
    - Each clothing item MUST have the EXACT SAME COLOR as shown in its reference image
@@ -127,7 +134,7 @@ OUTPUT: Generate ONE photorealistic image showing the person WEARING all specifi
         placement = "replace current bottom clothing";
       }
       if ((item.category || '').toLowerCase() === 'hair_hat') {
-        placement = "MUST BE WORN ON THE HEAD — if it is a hat/cap/beanie, place naturally on head; if it is a hairstyle/wig reference, REPLACE the person's current hairstyle with this exact one (length, shape, color, texture)";
+        placement = "MUST BE WORN ON THE HEAD WITHOUT ALTERING THE FACE — if it is a hat/cap/beanie, place naturally on head; if it is a hairstyle/wig reference, REPLACE ONLY the hair strands (length, shape, color, texture) and keep the face, facial features, skin tone, and facial proportions 100% IDENTICAL to the original photo. DO NOT redraw the face.";
       }
       contentArray.push({ type: "text", text: `ITEM ${idx + 1}: "${item.name}" - ${placement}. Use EXACT color from this image:` });
       contentArray.push({ type: "image_url", image_url: { url: item.imageUrl } });
