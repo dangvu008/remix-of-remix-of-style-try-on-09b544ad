@@ -58,11 +58,13 @@ export const TrendingOutfitsSection = ({
   if (outfits.length === 0) return null;
 
   return (
-    <section className="py-4 relative group">
-      <div className="flex items-center gap-2 px-4 mb-2">
-        <TrendingUp className="w-4 h-4 text-primary" />
-        <h2 className="text-sm font-semibold">{t('trending_outfits')}</h2>
-        <span className="text-[10px] text-muted-foreground ml-auto">
+    <section className="py-6 relative group">
+      <div className="flex items-end justify-between px-4 mb-4">
+        <div>
+          <p className="text-[10px] uppercase tracking-[0.25em] text-muted-foreground mb-1">Editorial</p>
+          <h2 className="font-display text-3xl italic font-semibold leading-none text-foreground">{t('trending_outfits')}</h2>
+        </div>
+        <span className="text-[10px] uppercase tracking-[0.2em] text-muted-foreground border-b border-foreground/30 pb-0.5">
           {outfits.length} {t('outfits_loved')}
         </span>
       </div>
