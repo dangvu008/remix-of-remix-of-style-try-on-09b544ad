@@ -120,11 +120,11 @@ export const FeedSection = ({
   }
 
   return (
-    <div className="px-4">
-      <h2 className="text-sm font-semibold flex items-center gap-2 mb-3">
-        <Share2 className="w-4 h-4 text-primary" />
-        {t('community_share')}
-      </h2>
+    <div className="px-4 pt-6">
+      <div className="flex items-baseline gap-3 mb-5">
+        <h2 className="font-display text-2xl italic font-semibold text-foreground">{t('community_share')}</h2>
+        <div className="h-px flex-1 bg-foreground/15" />
+      </div>
       <div className="space-y-4">
         {outfits.map((outfit) => (
           <div key={outfit.id} className="rounded-xl overflow-hidden border border-border">
