@@ -230,7 +230,7 @@ export const SelectedClothingList = forwardRef<HTMLDivElement, SelectedClothingL
     <div ref={ref} className="space-y-3">
       {/* Horizontally distributed outfit slots */}
       <div className="w-full" ref={dropdownRef}>
-        <div className="grid grid-cols-5 gap-2">
+        <div className="grid grid-cols-6 gap-1.5">
           {/* Category slots */}
           {outfitSlots.map((slot) => {
             const item = itemsByCategory[slot.category];
