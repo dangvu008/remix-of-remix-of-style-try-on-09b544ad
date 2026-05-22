@@ -8,7 +8,7 @@ export interface ClothingAnalysis {
   isClothing: boolean;
   isFullyVisible: boolean;
   isFolded: boolean;
-  category: 'top' | 'bottom' | 'dress' | 'shoes' | 'accessory' | 'unknown';
+  category: 'top' | 'bottom' | 'dress' | 'shoes' | 'accessory' | 'hair_hat' | 'unknown';
   subcategory: string;
   color: string;
   pattern: string;
@@ -109,9 +109,9 @@ export const useClothingValidation = () => {
     });
   }, []);
 
-  const analyzeWithAI = useCallback(async (imageBase64: string): Promise<ClothingAnalysis> => {
+  const analyzeWithAI = useCallback(async (imageBase64: string, expectedCategory?: ClothingCategory): Promise<ClothingAnalysis> => {
     const { data, error } = await supabase.functions.invoke('analyze-clothing-image', {
-      body: { imageBase64 }
+      body: { imageBase64, expectedCategory }
     });
 
     if (error) {
@@ -123,11 +123,12 @@ export const useClothingValidation = () => {
 
   const validateAndProcessClothing = useCallback(async (
     imageDataUrl: string,
-    options: { removeBackground?: boolean; language?: string } = { removeBackground: false, language: 'vi' }
+    options: { removeBackground?: boolean; language?: string; expectedCategory?: ClothingCategory } = { removeBackground: false, language: 'vi' }
   ): Promise<ClothingValidationResult> => {
     setIsValidating(true);
     const errors: string[] = [];
     const language = options.language || 'vi';
+    const isHairHat = options.expectedCategory === 'hair_hat';
     
     try {
       // Step 1: Check basic quality
@@ -151,7 +152,7 @@ export const useClothingValidation = () => {
       
       let analysis: ClothingAnalysis;
       try {
-        analysis = await analyzeWithAI(imageDataUrl);
+        analysis = await analyzeWithAI(imageDataUrl, options.expectedCategory);
       } catch (err) {
         console.error('AI analysis failed:', err);
         // Fallback - allow image but mark as unknown
@@ -159,7 +160,7 @@ export const useClothingValidation = () => {
           isClothing: true,
           isFullyVisible: true,
           isFolded: false,
-          category: 'unknown',
+          category: isHairHat ? 'hair_hat' : 'unknown',
           subcategory: 'unknown',
           color: 'unknown',
           pattern: 'unknown',
@@ -175,12 +176,16 @@ export const useClothingValidation = () => {
         errors.push('not_clothing');
       }
       
-      if (analysis.isFolded) {
-        errors.push('folded');
-      }
-      
-      if (!analysis.isFullyVisible) {
-        errors.push('partially_visible');
+      // For hair/hat uploads, relax "folded/visibility/worn_by_person" checks
+      // since wigs/hairstyles are naturally worn or styled on a head/mannequin
+      if (!isHairHat) {
+        if (analysis.isFolded) {
+          errors.push('folded');
+        }
+        
+        if (!analysis.isFullyVisible) {
+          errors.push('partially_visible');
+        }
       }
       
       if (analysis.quality === 'poor') {
@@ -189,11 +194,18 @@ export const useClothingValidation = () => {
       
       // Add other issues from AI analysis
       if (analysis.issues && analysis.issues.length > 0) {
+        const skipIssues = isHairHat ? new Set(['folded', 'partially_visible', 'worn_by_person']) : new Set<string>();
         for (const issue of analysis.issues) {
+          if (skipIssues.has(issue)) continue;
           if (!errors.includes(issue)) {
             errors.push(issue);
           }
         }
+      }
+      
+      // Force category to hair_hat when user explicitly chose that slot and AI agreed it's a clothing/headwear item
+      if (isHairHat && analysis.isClothing) {
+        analysis.category = 'hair_hat';
       }
       
       if (errors.length > 0) {
