@@ -47,7 +47,7 @@ export const useAITryOn = () => {
 
   const processVirtualTryOn = async (
     bodyImage: string,
-    clothingItems: Array<{ imageUrl: string; name: string }>
+    clothingItems: Array<{ imageUrl: string; name: string; category?: string }>
   ): Promise<TryOnResult | null> => {
     // Create new abort controller for this request
     abortControllerRef.current = new AbortController();

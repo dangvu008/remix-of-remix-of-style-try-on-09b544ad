@@ -43,7 +43,7 @@ serve(async (req) => {
     const { bodyImage, clothingItems } = await req.json();
 
     // Support both single item (legacy) and multiple items
-    const items: Array<{ imageUrl: string; name: string }> = clothingItems || [];
+    const items: Array<{ imageUrl: string; name: string; category?: string }> = clothingItems || [];
 
     if (!bodyImage || items.length === 0) {
       return new Response(
@@ -63,6 +63,7 @@ serve(async (req) => {
     // Build clothing description and image content for the prompt
     const clothingNames = items.map(i => i.name).join(', ');
     const clothingList = items.map((item, idx) => `${idx + 1}. ${item.name}`).join('\n');
+    const hasHairHat = items.some(i => (i.category || '').toLowerCase() === 'hair_hat');
 
     // Use Lovable AI Gateway with improved prompt for accuracy
     const basePrompt = `VIRTUAL CLOTHING TRY-ON - STRICT ACCURACY REQUIRED
@@ -70,14 +71,20 @@ serve(async (req) => {
 YOU MUST FOLLOW THESE RULES EXACTLY:
 
 1. IDENTITY PRESERVATION (CRITICAL):
-   - Keep the EXACT same face, hair, skin tone, body shape from the original photo
+   - Keep the EXACT same face, skin tone, body shape from the original photo
    - Keep the EXACT same pose and background
+   - ${hasHairHat
+       ? "HAIR/HEADWEAR: A hair/hat reference is provided — REPLACE the original hair or add the headwear EXACTLY as shown in that reference. Do NOT keep the original hairstyle."
+       : "Keep the EXACT same hair from the original photo (no hairstyle changes)."}
 
 2. CLOTHING PLACEMENT (CRITICAL):
    - SHOES must be WORN ON THE FEET of the person, NOT floating or placed beside them
    - TOPS/SHIRTS must replace the current top the person is wearing
    - BOTTOMS/PANTS must replace the current bottom the person is wearing
-   - ACCESSORIES must be worn properly (hats on head, bags on shoulder, etc.)
+   - ACCESSORIES must be worn properly (bags on shoulder, glasses on face, etc.)
+   - HAIR/HAT items MUST BE WORN ON THE HEAD:
+       * If it is a HAT/CAP/BEANIE/HEADWEAR: place it naturally on the head, correct angle, do not cover the face, let natural hair show beneath where appropriate.
+       * If it is a HAIRSTYLE/WIG/HAIR REFERENCE: REPLACE the person's current hairstyle with the reference hairstyle (same length, shape, color, texture, parting) while keeping face, hairline transition, and skin tone natural.
 
 3. COLOR & DESIGN ACCURACY (CRITICAL):
    - Each clothing item MUST have the EXACT SAME COLOR as shown in its reference image
@@ -118,6 +125,9 @@ OUTPUT: Generate ONE photorealistic image showing the person WEARING all specifi
         placement = "replace current top clothing";
       } else if (itemType.includes('quần') || itemType.includes('pant') || itemType.includes('short') || itemType.includes('jean')) {
         placement = "replace current bottom clothing";
+      }
+      if ((item.category || '').toLowerCase() === 'hair_hat') {
+        placement = "MUST BE WORN ON THE HEAD — if it is a hat/cap/beanie, place naturally on head; if it is a hairstyle/wig reference, REPLACE the person's current hairstyle with this exact one (length, shape, color, texture)";
       }
       contentArray.push({ type: "text", text: `ITEM ${idx + 1}: "${item.name}" - ${placement}. Use EXACT color from this image:` });
       contentArray.push({ type: "image_url", image_url: { url: item.imageUrl } });

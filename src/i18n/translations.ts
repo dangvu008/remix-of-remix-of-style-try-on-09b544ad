@@ -70,6 +70,7 @@ export const translations = {
     slot_dress: 'Đầm',
     slot_shoes: 'Giày',
     slot_accessory: 'Phụ kiện',
+    slot_hair_hat: 'Tóc/Mũ',
     
     // Categories
     cat_all: 'Tất cả',
@@ -122,6 +123,7 @@ export const translations = {
     msg_clothing_category_dress: 'Đầm/Váy',
     msg_clothing_category_shoes: 'Giày dép',
     msg_clothing_category_accessory: 'Phụ kiện',
+    msg_clothing_category_hair_hat: 'Tóc/Mũ',
     msg_upload_clothing: 'Tải ảnh quần áo',
     msg_clothing_upload_success: 'Đã thêm vào bộ sưu tập!',
     msg_clothing_folded: 'Quần áo đang gập, vui lòng trải phẳng',
@@ -494,6 +496,7 @@ export const translations = {
     slot_dress: 'Dress',
     slot_shoes: 'Shoes',
     slot_accessory: 'Accessory',
+    slot_hair_hat: 'Hair/Hat',
     
     // Categories
     cat_all: 'All',
@@ -546,6 +549,7 @@ export const translations = {
     msg_clothing_category_dress: 'Dress',
     msg_clothing_category_shoes: 'Shoes',
     msg_clothing_category_accessory: 'Accessory',
+    msg_clothing_category_hair_hat: 'Hair/Hat',
     msg_upload_clothing: 'Upload clothing',
     msg_clothing_upload_success: 'Added to collection!',
     msg_clothing_folded: 'Clothing is folded, please lay flat',
@@ -918,6 +922,7 @@ export const translations = {
     slot_dress: '连衣裙',
     slot_shoes: '鞋子',
     slot_accessory: '配饰',
+    slot_hair_hat: '发型/帽子',
     
     // Categories
     cat_all: '全部',
@@ -970,6 +975,7 @@ export const translations = {
     msg_clothing_category_dress: '连衣裙',
     msg_clothing_category_shoes: '鞋子',
     msg_clothing_category_accessory: '配饰',
+    msg_clothing_category_hair_hat: '发型/帽子',
     msg_upload_clothing: '上传服装',
     msg_clothing_upload_success: '已添加到收藏!',
     msg_clothing_folded: '服装已折叠,请展开',
@@ -1342,6 +1348,7 @@ export const translations = {
     slot_dress: '드레스',
     slot_shoes: '신발',
     slot_accessory: '액세서리',
+    slot_hair_hat: '헤어/모자',
     
     // Categories
     cat_all: '전체',
@@ -1394,6 +1401,7 @@ export const translations = {
     msg_clothing_category_dress: '드레스',
     msg_clothing_category_shoes: '신발',
     msg_clothing_category_accessory: '액세서리',
+    msg_clothing_category_hair_hat: '헤어/모자',
     msg_upload_clothing: '의류 업로드',
     msg_clothing_upload_success: '컬렉션에 추가되었습니다!',
     msg_clothing_folded: '의류가 접혀 있습니다, 펼쳐주세요',
@@ -1762,6 +1770,7 @@ export const translations = {
     slot_dress: 'ドレス',
     slot_shoes: 'シューズ',
     slot_accessory: 'アクセサリー',
+    slot_hair_hat: 'ヘア/帽子',
     
     // Categories
     cat_all: 'すべて',
@@ -1814,6 +1823,7 @@ export const translations = {
     msg_clothing_category_dress: 'ドレス',
     msg_clothing_category_shoes: 'シューズ',
     msg_clothing_category_accessory: 'アクセサリー',
+    msg_clothing_category_hair_hat: 'ヘア/帽子',
     msg_upload_clothing: '服をアップロード',
     msg_clothing_upload_success: 'コレクションに追加しました！',
     msg_clothing_folded: '服が折りたたまれています、広げてください',
@@ -2182,6 +2192,7 @@ export const translations = {
     slot_dress: 'ชุดเดรส',
     slot_shoes: 'รองเท้า',
     slot_accessory: 'เครื่องประดับ',
+    slot_hair_hat: 'ทรงผม/หมวก',
     
     // Categories
     cat_all: 'ทั้งหมด',
@@ -2234,6 +2245,7 @@ export const translations = {
     msg_clothing_category_dress: 'ชุดเดรส',
     msg_clothing_category_shoes: 'รองเท้า',
     msg_clothing_category_accessory: 'เครื่องประดับ',
+    msg_clothing_category_hair_hat: 'ทรงผม/หมวก',
     msg_upload_clothing: 'อัปโหลดเสื้อผ้า',
     msg_clothing_upload_success: 'เพิ่มในคอลเลกชันแล้ว!',
     msg_clothing_folded: 'เสื้อผ้าพับอยู่ กรุณาคลี่ออก',

@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect } from 'react';
-import { Camera, Save, Share2, Sparkles, Loader2, X, Heart, Trash2, Edit2, ImagePlus, Shirt, Square, Crown, Footprints, Glasses, MoreHorizontal, Search, Wand2, Bookmark, Users, Gem } from 'lucide-react';
+import { Camera, Save, Share2, Sparkles, Loader2, X, Heart, Trash2, Edit2, ImagePlus, Shirt, Square, Crown, Footprints, Glasses, HardHat, MoreHorizontal, Search, Wand2, Bookmark, Users, Gem } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { ClothingCard } from '@/components/clothing/ClothingCard';
 import { TryOnCanvas } from '@/components/tryOn/TryOnCanvas';
@@ -40,6 +40,7 @@ const categories: { id: ClothingCategory; icon: React.ElementType; label: string
   { id: 'dress', icon: Crown, label: 'Váy' },
   { id: 'shoes', icon: Footprints, label: 'Giày' },
   { id: 'accessory', icon: Glasses, label: 'Phụ kiện' },
+  { id: 'hair_hat', icon: HardHat, label: 'Tóc/Mũ' },
   { id: 'all', icon: MoreHorizontal, label: 'Khác' },
 ];
 
@@ -435,15 +436,15 @@ export const TryOnPage = ({ initialItem, reuseBodyImage, reuseClothingItems = []
       compressImageForAI(bodyImage, 1024, 1024, 0.85),
       ...selectedItems.map(item => 
         fetchAndCompressImage(item.imageUrl, 600, 600, 0.75)
-          .then(compressedUrl => ({ imageUrl: compressedUrl, name: item.name }))
+          .then(compressedUrl => ({ imageUrl: compressedUrl, name: item.name, category: item.category }))
           .catch(error => {
             console.error('Error compressing image:', error);
-            return { imageUrl: item.imageUrl, name: item.name };
+            return { imageUrl: item.imageUrl, name: item.name, category: item.category };
           })
       )
     ]);
 
-    const clothingItemsData = compressedClothingResults as Array<{ imageUrl: string; name: string }>;
+    const clothingItemsData = compressedClothingResults as Array<{ imageUrl: string; name: string; category?: string }>;
 
     console.log('Starting AI try-on with compressed images:', clothingItemsData.length, 'items');
     const result = await processVirtualTryOn(compressedBodyImage, clothingItemsData);

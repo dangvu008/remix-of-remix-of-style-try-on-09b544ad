@@ -59,6 +59,7 @@ const mapToAppCategory = (aiCategory: string): ClothingCategory => {
     case 'dress': return 'dress';
     case 'shoes': return 'shoes';
     case 'accessory': return 'accessory';
+    case 'hair_hat': return 'hair_hat';
     case 'unknown': return 'unknown' as ClothingCategory;
     default: return 'unknown' as ClothingCategory;
   }

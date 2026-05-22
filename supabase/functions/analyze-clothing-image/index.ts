@@ -102,7 +102,7 @@ serve(async (req) => {
   "isClothing": boolean (true if image shows clothing, shoes, or fashion accessory),
   "isFullyVisible": boolean (true if the item is fully spread out, opened, and completely visible - NOT folded, crumpled, or partially hidden),
   "isFolded": boolean (true if the clothing is folded, rolled up, or not in a displayable state),
-  "category": "top" | "bottom" | "dress" | "shoes" | "accessory" | "unknown",
+  "category": "top" | "bottom" | "dress" | "shoes" | "accessory" | "hair_hat" | "unknown",
   "subcategory": string (e.g., "t-shirt", "jeans", "sneakers", "handbag", "necklace", etc.),
   "color": string (primary color of the item),
   "pattern": string (e.g., "solid", "striped", "floral", "checkered", "graphic", etc.),
@@ -139,7 +139,8 @@ Category definitions:
 - "bottom": pants, jeans, shorts, skirts
 - "dress": dresses, jumpsuits, rompers, overalls
 - "shoes": all types of footwear
-- "accessory": bags, hats, jewelry, scarves, belts, watches, sunglasses
+- "hair_hat": hats, caps, beanies, headwear, wigs, hairpieces, hairstyle reference (anything worn ON the head)
+- "accessory": bags, jewelry, scarves, belts, watches, sunglasses (NON-head items)
 
 Quality criteria:
 - "good": Clear image, single item fully opened/spread out, good lighting, white or clean background
