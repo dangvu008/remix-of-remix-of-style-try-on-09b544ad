@@ -1,5 +1,5 @@
 import { useState, useRef } from 'react';
-import { X, Upload, Link2, ImagePlus, Check, Loader2 } from 'lucide-react';
+import { X, Upload, Link2, ImagePlus, Check, Loader2, Crop as CropIcon } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
@@ -8,6 +8,7 @@ import { useClothingValidation } from '@/hooks/useClothingValidation';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { toast } from 'sonner';
 import { FunLoading, FunProgressBar } from '@/components/ui/fun-loading';
+import { ImageCropDialog } from '@/components/tryOn/ImageCropDialog';
 
 interface AddClothingDialogProps {
   isOpen: boolean;
@@ -29,7 +30,10 @@ export const AddClothingDialog = ({
   const [imageUrl, setImageUrl] = useState('');
   const [isLoadingUrl, setIsLoadingUrl] = useState(false);
   const [previewImage, setPreviewImage] = useState<string | null>(null);
+  const [cropDialog, setCropDialog] = useState<{ image: string; sourceName: string } | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
+
+  const isHairHatSlot = targetCategory === 'hair_hat';
   
   const { 
     validateAndProcessClothing, 
@@ -46,13 +50,15 @@ export const AddClothingDialog = ({
     setImageUrl('');
     setPreviewImage(null);
     setIsLoadingUrl(false);
+    setCropDialog(null);
     onClose();
   };
 
   const processClothingImage = async (imageDataUrl: string, sourceName: string) => {
     const result = await validateAndProcessClothing(imageDataUrl, { 
       removeBackground, 
-      language 
+      language,
+      expectedCategory: targetCategory ?? undefined,
     });
     
     if (!result.isValid) {
@@ -113,7 +119,13 @@ export const AddClothingDialog = ({
     reader.onload = async (event) => {
       const imageDataUrl = event.target?.result as string;
       setPreviewImage(imageDataUrl);
-      await processClothingImage(imageDataUrl, file.name.replace(/\.[^/.]+$/, ''));
+      const sourceName = file.name.replace(/\.[^/.]+$/, '');
+      // For hair/hat slot, let user crop the head region first
+      if (isHairHatSlot) {
+        setCropDialog({ image: imageDataUrl, sourceName });
+        return;
+      }
+      await processClothingImage(imageDataUrl, sourceName);
     };
     reader.readAsDataURL(file);
     e.target.value = '';
@@ -147,7 +159,12 @@ export const AddClothingDialog = ({
       reader.onload = async (event) => {
         const imageDataUrl = event.target?.result as string;
         setPreviewImage(imageDataUrl);
-        await processClothingImage(imageDataUrl, t('add_clothing_from_url'));
+        const sourceName = t('add_clothing_from_url');
+        if (isHairHatSlot) {
+          setCropDialog({ image: imageDataUrl, sourceName });
+          return;
+        }
+        await processClothingImage(imageDataUrl, sourceName);
       };
       reader.readAsDataURL(blob);
     } catch (error) {
@@ -279,6 +296,22 @@ export const AddClothingDialog = ({
           </Tabs>
         </div>
       </div>
+
+      {cropDialog && (
+        <ImageCropDialog
+          isOpen={!!cropDialog}
+          onClose={() => setCropDialog(null)}
+          imageSrc={cropDialog.image}
+          title="Chọn vùng Tóc/Mũ"
+          description="Cắt sát vùng đầu chứa kiểu tóc hoặc mũ để AI nhận diện chính xác hơn"
+          onCropComplete={async (cropped) => {
+            const name = cropDialog.sourceName;
+            setCropDialog(null);
+            setPreviewImage(cropped);
+            await processClothingImage(cropped, name);
+          }}
+        />
+      )}
     </div>
   );
 };
