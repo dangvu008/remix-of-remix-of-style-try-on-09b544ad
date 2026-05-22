@@ -65,8 +65,58 @@ serve(async (req) => {
     const clothingList = items.map((item, idx) => `${idx + 1}. ${item.name}`).join('\n');
     const hasHairHat = items.some(i => (i.category || '').toLowerCase() === 'hair_hat');
 
+    // Top-priority face safety block, only when hair/hat is involved (ported from outfit-transfer)
+    const faceSafetyBlock = hasHairHat
+      ? `\n\n!!! FACE SAFETY MASK — EYES/FACE ARE READ-ONLY PIXELS !!!
+Because this request changes hair and/or headwear, create a protected FACE SAFETY MASK from the ORIGINAL PERSON before any generation. This mask includes both eyes, eyelids, iris/pupil color, eye corners, under-eye area, eyebrows, nose, mouth, cheeks, jawline, chin, ears, skin texture, moles/freckles, and exact facial geometry. These pixels are READ-ONLY and must be copied from the ORIGINAL PERSON with no redraw, no smoothing, no beautification, no symmetry correction, no gaze change, and no identity blending.
+
+EYE LOCK (MOST IMPORTANT): The ORIGINAL person's eyes must remain pixel-identical: same size, spacing, eyelid folds, gaze direction, iris color, catchlights, eye corners, eyelashes, and under-eye shadows. Do NOT enlarge, sharpen, stylize, rotate, brighten, or replace the eyes. If the eyes differ from the original photo in any way, the output is invalid and must be regenerated.
+
+HEAD EDIT BOUNDARY: Hair and headwear edits may touch only hair/headwear pixels outside the FACE SAFETY MASK. When removing original headwear or applying the new hairstyle/hat, blend around the original hairline and skull without crossing into eyes, eyebrows, forehead skin landmarks, ears, or facial features.\n`
+      : '';
+
+    // Detailed hair-replacement instructions with hairline landmark binding (ported from outfit-transfer)
+    const hairHatBlock = hasHairHat
+      ? `HAIR/HEADWEAR MODE — FACE LOCK + HAIRLINE LANDMARK BINDING (CRITICAL):
+
+         STEP A — FACE LOCK (ABSOLUTE, NON-NEGOTIABLE):
+         Before touching any hair pixel, lock these ORIGINAL facial landmarks as IMMUTABLE anchors. They MUST NOT move, scale, rotate, recolor, or deform by even 1 pixel:
+           * Eyes: position, shape, iris color, eyelid crease, eye spacing (inter-pupillary distance)
+           * Eyebrows: shape, thickness, arch, color, exact position
+           * Nose: bridge, tip, nostrils, length, width
+           * Mouth & lips: shape, fullness, corners, exact position
+           * Jawline, chin, cheekbones, cheek volume
+           * Ears: shape, size, position, piercing details
+           * Skin: tone, texture, freckles, moles, blemishes, micro-details
+           * Facial proportions (eye-to-nose, nose-to-mouth, mouth-to-chin distances)
+           * Head pose: yaw, pitch, roll — IDENTICAL to the ORIGINAL photo
+         If any of these change, the output is INVALID.
+
+         STEP B — DETECT THE ORIGINAL PERSON'S NATURAL HAIRLINE LANDMARKS (NOT the reference's):
+           * Forehead height and the exact frontal hairline curve
+           * Temple hairline shape (left and right), sideburn position relative to ears
+           * Nape/back hairline, crown position, skull shape, head circumference
+         These hairline landmarks become the BOUNDARY that any new hair must follow.
+
+         STEP C — MANDATORY OVERRIDE OF EXISTING HEADWEAR:
+         The hair/hat reference REPLACES whatever is currently on the head in the original photo. If the original person is wearing a hat, cap, helmet, hard hat, beanie, hood, or any headwear, you MUST REMOVE it completely before applying the reference. Reconstruct the hair/scalp region underneath the removed headwear from the ORIGINAL person's hairline landmarks (Step B), NOT from the reference image. Never keep the original headwear together with the new reference.
+
+         STEP D — APPLY THE REFERENCE:
+           * If the reference is a HAIRSTYLE/WIG: take ONLY stylistic attributes (cut, length, layers, parting side, texture, volume, color, highlights) and RE-GROW that hairstyle from the ORIGINAL person's actual hairline. Show strand-level detail at the hairline. Cast soft, physically correct shadows using the ORIGINAL photo's light direction.
+           * If the reference is a HAT/CAP/BEANIE/HELMET: place ONLY that headwear (same shape, color, material, logo, angle) on top of the ORIGINAL person's hair, fitted to the ORIGINAL head size and lighting.
+
+         STEP E — FORBIDDEN OPERATIONS:
+           * Do NOT swap, morph, or "beautify" the face
+           * Do NOT shift the hairline up/down
+           * Do NOT paste hair/hats as a flat 2D layer
+           * Do NOT change head tilt/angle
+           * Do NOT keep ANY trace of the original headwear (silhouette, compression marks, hair dents, shadow)
+
+         VERIFICATION CHECK before output: face landmarks match ORIGINAL 1:1, hair starts at ORIGINAL hairline, no remnants of original headwear, lighting matches ORIGINAL photo. If any check fails, redo.`
+      : `Keep the EXACT same hair from the original photo (no hairstyle changes).`;
+
     // Use Lovable AI Gateway with improved prompt for accuracy
-    const basePrompt = `VIRTUAL CLOTHING TRY-ON - STRICT ACCURACY REQUIRED
+    const basePrompt = `VIRTUAL CLOTHING TRY-ON - STRICT ACCURACY REQUIRED${faceSafetyBlock}
 
 YOU MUST FOLLOW THESE RULES EXACTLY:
 
@@ -75,24 +125,14 @@ YOU MUST FOLLOW THESE RULES EXACTLY:
    - DO NOT alter, beautify, smooth, slim, or "improve" the face in any way
    - DO NOT change the head shape, head size, or face proportions
    - Keep the EXACT same body shape, pose, and background
-   - ${hasHairHat
-       ? `HAIR/HEADWEAR MODE (CRITICAL FACE LOCK + OVERRIDE EXISTING HEADWEAR):
-         * You may ONLY modify the hair/head region (above the forehead / around the head). EVERYTHING ELSE — especially the face — must remain pixel-identical to the original.
-         * Treat the face as LOCKED. Do NOT regenerate or "redraw" the face while changing hair. Only repaint the hair/headwear region.
-         * MANDATORY OVERRIDE: The hair/hat reference REPLACES whatever is currently on the head in the original photo. If the original person is wearing a hat, cap, helmet, beanie, hood, or any headwear, you MUST REMOVE it completely before applying the reference. Never keep the original headwear together with the new reference.
-         * If the reference is a HAIRSTYLE/WIG: REMOVE any existing hat/helmet/cap from the original and render the new hairstyle (same length, shape, color, texture, parting) directly on the head. The final image must show the new hair, NOT the original hat.
-         * If the reference is a HAT/CAP/BEANIE/HELMET: REMOVE any existing headwear from the original and place ONLY the new headwear on top of the original hair.
-         * Blend the hairline naturally into the ORIGINAL forehead and skin without altering forehead size or facial proportions.`
-       : "Keep the EXACT same hair from the original photo (no hairstyle changes)."}
+   - ${hairHatBlock}
 
 2. CLOTHING PLACEMENT (CRITICAL):
    - SHOES must be WORN ON THE FEET of the person, NOT floating or placed beside them
    - TOPS/SHIRTS must replace the current top the person is wearing
    - BOTTOMS/PANTS must replace the current bottom the person is wearing
    - ACCESSORIES must be worn properly (bags on shoulder, glasses on face, etc.)
-   - HAIR/HAT items MUST BE WORN ON THE HEAD without changing the face:
-       * If it is a HAT/CAP/BEANIE/HEADWEAR: place it naturally on the head, correct angle, do not cover or alter the face, let natural hair show beneath where appropriate.
-       * If it is a HAIRSTYLE/WIG/HAIR REFERENCE: REPLACE ONLY the hair strands with the reference hairstyle (same length, shape, color, texture, parting). The face, hairline transition, skin tone, and all facial features MUST stay IDENTICAL to the original.
+   - HAIR/HAT items MUST BE WORN ON THE HEAD without changing the face (follow the HAIR/HEADWEAR MODE steps above).
 
 3. COLOR & DESIGN ACCURACY (CRITICAL):
    - Each clothing item MUST have the EXACT SAME COLOR as shown in its reference image
