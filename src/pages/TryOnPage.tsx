@@ -601,7 +601,7 @@ export const TryOnPage = ({ initialItem, reuseBodyImage, reuseClothingItems = []
             )}
           >
             <Shirt size={16} />
-            Chọn từng món
+            Phối đồ
           </button>
           <button
             onClick={() => setTryOnMode('outfit')}
@@ -613,7 +613,7 @@ export const TryOnPage = ({ initialItem, reuseBodyImage, reuseClothingItems = []
             )}
           >
             <Users size={16} />
-            Copy outfit
+            Thử đồ
           </button>
         </div>
       </div>
