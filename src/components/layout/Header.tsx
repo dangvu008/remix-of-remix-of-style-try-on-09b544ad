@@ -48,14 +48,14 @@ export const Header = ({
     <>
     <header className="fixed top-0 left-0 right-0 z-50 bg-background/95 backdrop-blur-md border-b border-border safe-top">
       <div className="flex items-center justify-between px-4 py-3 max-w-md mx-auto">
-        {/* Logo - Instagram style */}
-        <div className="flex items-center gap-2.5">
+        {/* Logo - Editorial serif wordmark */}
+        <div className="flex items-center gap-2">
           <img 
             src={logoImage} 
             alt="TryOn Logo" 
-            className="w-8 h-8 object-contain"
+            className="w-7 h-7 object-contain"
           />
-          <span className="font-display font-bold text-xl text-foreground">
+          <span className="font-display font-semibold text-2xl tracking-tight text-foreground leading-none">
             TryOn
           </span>
         </div>

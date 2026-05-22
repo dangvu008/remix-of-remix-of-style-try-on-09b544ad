@@ -184,13 +184,17 @@ export const SuggestedClothingSection = ({
   if (clothing.length === 0) return null;
 
   return (
-    <section className="py-4 relative group">
-      <div className="flex items-center gap-2 px-4 mb-2">
-        <Sparkles className="w-4 h-4 text-primary" />
-        <h2 className="text-sm font-semibold">{t('suggestions_for_you')}</h2>
-        <span className="text-[10px] text-primary ml-auto hover:underline cursor-pointer">
-          {t('view_more')}
-        </span>
+    <section className="py-6 relative group">
+      <div className="px-4 mb-4">
+        <div className="flex items-end justify-between">
+          <div>
+            <p className="text-[10px] uppercase tracking-[0.25em] text-muted-foreground mb-1">Selected for you</p>
+            <h2 className="font-display text-2xl italic font-semibold text-foreground">{t('suggestions_for_you')}</h2>
+          </div>
+          <span className="text-[10px] uppercase tracking-[0.2em] text-muted-foreground border-b border-foreground/30 pb-0.5 cursor-pointer hover:text-foreground">
+            {t('view_more')}
+          </span>
+        </div>
       </div>
 
       {/* Scroll buttons */}

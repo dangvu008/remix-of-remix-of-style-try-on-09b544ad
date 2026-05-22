@@ -33,31 +33,34 @@ export const MobileNav = ({ activeTab, onTabChange }: MobileNavProps) => {
               key={item.id}
               onClick={() => onTabChange(item.id)}
               className={cn(
-                "relative flex flex-col items-center gap-0.5 py-1 px-4 transition-colors duration-200 press-effect",
+                "relative flex flex-col items-center gap-1 py-1 px-4 transition-colors duration-200 press-effect",
                 isActive 
                   ? "text-foreground" 
-                  : "text-muted-foreground"
+                  : "text-muted-foreground/70"
               )}
             >
               <div className="relative">
                 <Icon 
-                  size={24} 
-                  strokeWidth={isActive ? 2.5 : 1.5}
+                  size={22} 
+                  strokeWidth={isActive ? 2 : 1.25}
                   className="transition-all duration-200"
                 />
-                {/* Badge for compare count - Instagram style */}
+                {/* Badge for compare count */}
                 {showBadge && (
-                  <span className="absolute -top-1.5 -right-1.5 min-w-[18px] h-[18px] rounded-full bg-accent text-[10px] font-bold text-white flex items-center justify-center animate-bounce-in">
+                  <span className="absolute -top-1.5 -right-1.5 min-w-[18px] h-[18px] rounded-full bg-foreground text-[10px] font-bold text-background flex items-center justify-center animate-bounce-in">
                     {outfitsToCompare.length}
                   </span>
                 )}
               </div>
               <span className={cn(
-                "text-[10px] transition-all duration-200",
-                isActive ? "font-semibold" : "font-medium"
+                "text-[9px] uppercase tracking-[0.18em] transition-all duration-200",
+                isActive ? "font-bold text-foreground" : "font-medium"
               )}>
                 {t(item.labelKey)}
               </span>
+              {isActive && (
+                <span className="absolute -bottom-1 h-[2px] w-5 bg-foreground" />
+              )}
             </button>
           );
         })}

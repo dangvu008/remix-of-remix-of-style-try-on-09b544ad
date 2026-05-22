@@ -2,76 +2,75 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Instagram-style font - Clean and modern */
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Poppins:wght@400;500;600;700&display=swap');
+/* Editorial Fashion - Paper & Ink palette, Cormorant Garamond + Karla */
 
 @layer base {
   :root {
-    /* Instagram Light Theme */
-    --background: 0 0% 100%;
-    --foreground: 0 0% 7%;
+    /* Paper & Ink — Editorial light theme */
+    --background: 43 23% 95%;        /* #f5f3ee paper */
+    --foreground: 0 0% 18%;          /* #2d2d2d soft ink */
 
-    --card: 0 0% 100%;
-    --card-foreground: 0 0% 7%;
+    --card: 43 23% 95%;
+    --card-foreground: 0 0% 18%;
 
-    --popover: 0 0% 100%;
-    --popover-foreground: 0 0% 7%;
+    --popover: 43 23% 95%;
+    --popover-foreground: 0 0% 18%;
 
-    /* Instagram Blue */
-    --primary: 214 100% 59%;
-    --primary-foreground: 0 0% 100%;
+    /* Primary = pure ink */
+    --primary: 0 0% 5%;              /* #0d0d0d */
+    --primary-foreground: 43 23% 95%;
 
-    --secondary: 220 14% 96%;
-    --secondary-foreground: 0 0% 20%;
+    --secondary: 38 20% 89%;         /* #e8e4dd surface */
+    --secondary-foreground: 0 0% 18%;
 
-    --muted: 220 14% 96%;
-    --muted-foreground: 220 9% 46%;
+    --muted: 38 20% 89%;
+    --muted-foreground: 0 0% 35%;
 
-    /* Instagram Pink/Coral */
-    --accent: 340 82% 52%;
-    --accent-foreground: 0 0% 100%;
+    /* Accent stays ink — editorial monochrome */
+    --accent: 0 0% 5%;
+    --accent-foreground: 43 23% 95%;
 
-    --destructive: 0 84% 60%;
-    --destructive-foreground: 0 0% 100%;
+    --destructive: 0 60% 45%;
+    --destructive-foreground: 43 23% 95%;
 
-    --border: 220 13% 91%;
-    --input: 220 13% 91%;
-    --ring: 214 100% 59%;
+    --border: 38 20% 85%;
+    --input: 38 20% 85%;
+    --ring: 0 0% 5%;
 
-    --radius: 0.75rem;
+    --radius: 0.125rem;               /* Sharp magazine corners */
 
-    /* Instagram Gradient Colors */
-    --ig-yellow: 45 100% 51%;
-    --ig-orange: 28 100% 54%;
-    --ig-pink: 340 82% 52%;
-    --ig-purple: 280 87% 50%;
-    --ig-blue: 214 100% 59%;
+    /* Editorial accent hues (subtle, used sparingly) */
+    --ig-yellow: 43 50% 60%;
+    --ig-orange: 28 40% 50%;
+    --ig-pink: 0 0% 18%;
+    --ig-purple: 0 0% 5%;
+    --ig-blue: 0 0% 5%;
 
-    /* Instagram Gradients */
-    --gradient-instagram: linear-gradient(45deg, hsl(45 100% 51%), hsl(28 100% 54%), hsl(340 82% 52%), hsl(280 87% 50%));
-    --gradient-primary: linear-gradient(135deg, hsl(214 100% 59%) 0%, hsl(280 87% 50%) 100%);
-    --gradient-accent: linear-gradient(135deg, hsl(340 82% 52%) 0%, hsl(28 100% 54%) 100%);
-    --gradient-warm: linear-gradient(135deg, hsl(45 100% 51%) 0%, hsl(340 82% 52%) 100%);
-    --gradient-story: linear-gradient(45deg, hsl(45 100% 51%), hsl(28 100% 54%), hsl(340 82% 52%), hsl(280 87% 50%), hsl(214 100% 59%));
-    
-    /* Shadows */
-    --shadow-soft: 0 1px 3px hsl(0 0% 0% / 0.08);
-    --shadow-medium: 0 4px 12px hsl(0 0% 0% / 0.1);
-    --shadow-glow: 0 0 20px hsl(340 82% 52% / 0.3);
-    
-    /* Typography */
-    --font-display: 'Poppins', -apple-system, BlinkMacSystemFont, sans-serif;
-    --font-body: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    /* Gradients — overlays only, no rainbow */
+    --gradient-instagram: linear-gradient(180deg, hsl(0 0% 5% / 0), hsl(0 0% 5% / 0.55));
+    --gradient-primary: linear-gradient(135deg, hsl(0 0% 5%) 0%, hsl(0 0% 18%) 100%);
+    --gradient-accent: linear-gradient(135deg, hsl(0 0% 5%) 0%, hsl(0 0% 25%) 100%);
+    --gradient-warm: linear-gradient(135deg, hsl(38 20% 89%) 0%, hsl(43 23% 95%) 100%);
+    --gradient-story: linear-gradient(45deg, hsl(0 0% 5%), hsl(0 0% 25%), hsl(0 0% 5%));
+
+    /* Shadows — soft paper */
+    --shadow-soft: 0 1px 2px hsl(0 0% 0% / 0.05);
+    --shadow-medium: 0 6px 20px hsl(0 0% 0% / 0.08);
+    --shadow-glow: 0 0 24px hsl(0 0% 0% / 0.12);
+
+    /* Typography — Editorial */
+    --font-display: 'Cormorant Garamond', 'Times New Roman', Georgia, serif;
+    --font-body: 'Karla', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', sans-serif;
 
     /* Sidebar */
-    --sidebar-background: 0 0% 100%;
-    --sidebar-foreground: 0 0% 7%;
-    --sidebar-primary: 214 100% 59%;
-    --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 220 14% 96%;
-    --sidebar-accent-foreground: 0 0% 7%;
-    --sidebar-border: 220 13% 91%;
-    --sidebar-ring: 214 100% 59%;
+    --sidebar-background: 43 23% 95%;
+    --sidebar-foreground: 0 0% 18%;
+    --sidebar-primary: 0 0% 5%;
+    --sidebar-primary-foreground: 43 23% 95%;
+    --sidebar-accent: 38 20% 89%;
+    --sidebar-accent-foreground: 0 0% 18%;
+    --sidebar-border: 38 20% 85%;
+    --sidebar-ring: 0 0% 5%;
   }
 
   .dark {
@@ -130,6 +129,7 @@
   h1, h2, h3, h4, h5, h6 {
     font-family: var(--font-display);
     @apply font-semibold tracking-tight;
+    letter-spacing: -0.015em;
   }
 }
 
