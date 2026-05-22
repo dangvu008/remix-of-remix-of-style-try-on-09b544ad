@@ -144,14 +144,14 @@ export const TryOnHistorySection = ({
   }
 
   return (
-    <section className="py-3 relative group">
-      <div className="flex items-center gap-2 px-4 mb-2">
-        <Clock className="w-4 h-4 text-primary" />
-        <h2 className="text-sm font-semibold">{t('tryon_history')}</h2>
+    <section className="py-5 relative group">
+      <div className="flex items-baseline gap-3 px-4 mb-4">
+        <h2 className="font-display text-2xl italic font-semibold text-foreground">{t('tryon_history')}</h2>
+        <div className="h-px flex-1 bg-foreground/15" />
         {onNavigateToHistory && (
           <button
             onClick={onNavigateToHistory}
-            className="text-[10px] text-primary ml-auto hover:underline"
+            className="text-[10px] uppercase tracking-[0.2em] text-muted-foreground border-b border-foreground/30 pb-0.5 hover:text-foreground"
           >
             {t('view_all')}
           </button>
