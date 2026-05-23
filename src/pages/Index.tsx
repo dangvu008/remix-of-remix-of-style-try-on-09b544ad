@@ -14,6 +14,7 @@ import { AuthPage } from './AuthPage';
 import { SharedOutfitDetailPage } from './SharedOutfitDetailPage';
 import { SavedOutfitsPage } from './SavedOutfitsPage';
 import { UserProfilePage } from './UserProfilePage';
+import { SettingsPage } from './SettingsPage';
 import { CompareProvider } from '@/contexts/CompareContext';
 import { AuthProvider } from '@/contexts/AuthContext';
 import { ClothingItem } from '@/types/clothing';
@@ -90,7 +91,9 @@ const MainApp = () => {
       case 'favorites':
         return <FavoritesPage onSelectItem={handleSelectItem} />;
       case 'profile':
-        return <ProfilePage onNavigateToHistory={() => setActiveTab('history')} />;
+        return <ProfilePage onNavigateToHistory={() => setActiveTab('history')} onNavigateToSettings={() => setActiveTab('settings')} />;
+      case 'settings':
+        return <SettingsPage onBack={() => setActiveTab('profile')} />;
       case 'history':
         return (
           <HistoryPage 
