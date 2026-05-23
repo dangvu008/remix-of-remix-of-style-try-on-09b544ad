@@ -59,7 +59,7 @@ const mapToAppCategory = (aiCategory: string): ClothingCategory => {
     case 'dress': return 'dress';
     case 'shoes': return 'shoes';
     case 'accessory': return 'accessory';
-    case 'hair_hat': return 'hair_hat';
+    case 'hair_hat': return 'accessory';
     case 'unknown': return 'unknown' as ClothingCategory;
     default: return 'unknown' as ClothingCategory;
   }
@@ -128,7 +128,7 @@ export const useClothingValidation = () => {
     setIsValidating(true);
     const errors: string[] = [];
     const language = options.language || 'vi';
-    const isHairHat = options.expectedCategory === 'hair_hat';
+    const isHairHat = false;
     
     try {
       // Step 1: Check basic quality

@@ -68,7 +68,7 @@ const clothingItemInfoWithCategoryArb = (category: ClothingCategory): fc.Arbitra
     dress: ['dress', 'váy', 'đầm'],
     shoes: ['shoes', 'giày', 'sneaker', 'boots'],
     accessory: ['accessory', 'phụ kiện', 'bag', 'hat'],
-    hair_hat: ['hair_hat', 'tóc', 'mũ', 'wig', 'cap', 'beanie'],
+    
     unknown: ['unknown', 'other', ''],
     all: ['all'],
   };
