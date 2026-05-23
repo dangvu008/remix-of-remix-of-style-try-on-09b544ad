@@ -1,4 +1,4 @@
-export type ClothingCategory = 'all' | 'top' | 'bottom' | 'dress' | 'shoes' | 'accessory' | 'hair_hat' | 'unknown';
+export type ClothingCategory = 'all' | 'top' | 'bottom' | 'dress' | 'shoes' | 'accessory' | 'unknown';
 
 export interface ClothingItem {
   id: string;

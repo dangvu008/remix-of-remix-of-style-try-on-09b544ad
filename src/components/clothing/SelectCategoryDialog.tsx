@@ -1,6 +1,6 @@
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
-import { Shirt, Square, Crown, Footprints, Glasses, HardHat } from 'lucide-react';
+import { Shirt, Square, Crown, Footprints, Glasses } from 'lucide-react';
 import { ClothingCategory } from '@/types/clothing';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { cn } from '@/lib/utils';
@@ -18,7 +18,6 @@ const categoryOptions: { id: ClothingCategory; icon: React.ElementType; labelKey
   { id: 'dress', icon: Crown, labelKey: 'slot_dress' },
   { id: 'shoes', icon: Footprints, labelKey: 'slot_shoes' },
   { id: 'accessory', icon: Glasses, labelKey: 'slot_accessory' },
-  { id: 'hair_hat', icon: HardHat, labelKey: 'slot_hair_hat' },
 ];
 
 export const SelectCategoryDialog = ({ 
