@@ -2,75 +2,75 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Editorial Fashion - Paper & Ink palette, Cormorant Garamond + Karla */
+/* Soft Bento Glass — Blush & Lavender palette, Outfit + Figtree */
 
 @layer base {
   :root {
-    /* Paper & Ink — Editorial light theme */
-    --background: 43 23% 95%;        /* #f5f3ee paper */
-    --foreground: 0 0% 18%;          /* #2d2d2d soft ink */
+    /* Blush & Lavender — Soft glass light theme */
+    --background: 343 64% 94%;       /* #f8e8ee blush */
+    --foreground: 0 0% 18%;          /* #2d2d2d ink */
 
-    --card: 43 23% 95%;
+    --card: 0 0% 100%;
     --card-foreground: 0 0% 18%;
 
-    --popover: 43 23% 95%;
+    --popover: 0 0% 100%;
     --popover-foreground: 0 0% 18%;
 
-    /* Primary = pure ink */
-    --primary: 0 0% 5%;              /* #0d0d0d */
-    --primary-foreground: 43 23% 95%;
+    /* Primary = lavender */
+    --primary: 268 49% 63%;          /* #9b72cf */
+    --primary-foreground: 343 64% 96%;
 
-    --secondary: 38 20% 89%;         /* #e8e4dd surface */
-    --secondary-foreground: 0 0% 18%;
+    --secondary: 343 46% 84%;        /* #e8c5d0 dusty blush */
+    --secondary-foreground: 268 49% 35%;
 
-    --muted: 38 20% 89%;
-    --muted-foreground: 0 0% 35%;
+    --muted: 343 46% 90%;
+    --muted-foreground: 268 25% 45%;
 
-    /* Accent stays ink — editorial monochrome */
-    --accent: 0 0% 5%;
-    --accent-foreground: 43 23% 95%;
+    /* Accent = soft lilac */
+    --accent: 282 47% 75%;           /* #c9a0dc */
+    --accent-foreground: 0 0% 100%;
 
-    --destructive: 0 60% 45%;
-    --destructive-foreground: 43 23% 95%;
+    --destructive: 0 70% 60%;
+    --destructive-foreground: 0 0% 100%;
 
-    --border: 38 20% 85%;
-    --input: 38 20% 85%;
-    --ring: 0 0% 5%;
+    --border: 343 46% 84%;
+    --input: 343 46% 88%;
+    --ring: 268 49% 63%;
 
-    --radius: 0.125rem;               /* Sharp magazine corners */
+    --radius: 1rem;                   /* Soft rounded bento */
 
-    /* Editorial accent hues (subtle, used sparingly) */
-    --ig-yellow: 43 50% 60%;
-    --ig-orange: 28 40% 50%;
-    --ig-pink: 0 0% 18%;
-    --ig-purple: 0 0% 5%;
-    --ig-blue: 0 0% 5%;
+    /* Accent hues (themed lavender/blush) */
+    --ig-yellow: 43 80% 65%;
+    --ig-orange: 14 80% 65%;
+    --ig-pink: 343 60% 75%;
+    --ig-purple: 268 49% 63%;
+    --ig-blue: 282 47% 75%;
 
-    /* Gradients — overlays only, no rainbow */
-    --gradient-instagram: linear-gradient(180deg, hsl(0 0% 5% / 0), hsl(0 0% 5% / 0.55));
-    --gradient-primary: linear-gradient(135deg, hsl(0 0% 5%) 0%, hsl(0 0% 18%) 100%);
-    --gradient-accent: linear-gradient(135deg, hsl(0 0% 5%) 0%, hsl(0 0% 25%) 100%);
-    --gradient-warm: linear-gradient(135deg, hsl(38 20% 89%) 0%, hsl(43 23% 95%) 100%);
-    --gradient-story: linear-gradient(45deg, hsl(0 0% 5%), hsl(0 0% 25%), hsl(0 0% 5%));
+    /* Gradients */
+    --gradient-instagram: linear-gradient(180deg, hsl(268 49% 63% / 0), hsl(268 49% 63% / 0.45));
+    --gradient-primary: linear-gradient(135deg, hsl(268 49% 63%) 0%, hsl(282 47% 75%) 100%);
+    --gradient-accent: linear-gradient(135deg, hsl(282 47% 75%) 0%, hsl(343 46% 84%) 100%);
+    --gradient-warm: linear-gradient(135deg, hsl(343 64% 94%) 0%, hsl(343 46% 90%) 100%);
+    --gradient-story: linear-gradient(45deg, hsl(268 49% 63%), hsl(282 47% 75%), hsl(343 60% 75%));
 
-    /* Shadows — soft paper */
-    --shadow-soft: 0 1px 2px hsl(0 0% 0% / 0.05);
-    --shadow-medium: 0 6px 20px hsl(0 0% 0% / 0.08);
-    --shadow-glow: 0 0 24px hsl(0 0% 0% / 0.12);
+    /* Shadows — soft lavender glow */
+    --shadow-soft: 0 1px 2px hsl(268 49% 30% / 0.06);
+    --shadow-medium: 0 6px 20px hsl(268 49% 40% / 0.10);
+    --shadow-glow: 0 0 24px hsl(268 49% 63% / 0.25);
 
-    /* Typography — Editorial */
-    --font-display: 'Cormorant Garamond', 'Times New Roman', Georgia, serif;
-    --font-body: 'Karla', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', sans-serif;
+    /* Typography — Soft bento */
+    --font-display: 'Outfit', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', sans-serif;
+    --font-body: 'Figtree', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', sans-serif;
 
     /* Sidebar */
-    --sidebar-background: 43 23% 95%;
+    --sidebar-background: 343 64% 94%;
     --sidebar-foreground: 0 0% 18%;
-    --sidebar-primary: 0 0% 5%;
-    --sidebar-primary-foreground: 43 23% 95%;
-    --sidebar-accent: 38 20% 89%;
-    --sidebar-accent-foreground: 0 0% 18%;
-    --sidebar-border: 38 20% 85%;
-    --sidebar-ring: 0 0% 5%;
+    --sidebar-primary: 268 49% 63%;
+    --sidebar-primary-foreground: 343 64% 96%;
+    --sidebar-accent: 343 46% 88%;
+    --sidebar-accent-foreground: 268 49% 35%;
+    --sidebar-border: 343 46% 84%;
+    --sidebar-ring: 268 49% 63%;
   }
 
   .dark {
