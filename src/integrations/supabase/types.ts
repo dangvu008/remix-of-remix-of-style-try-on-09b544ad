@@ -524,7 +524,7 @@ export type Database = {
       }
     }
     Enums: {
-      ai_provider: "openai" | "gemini" | "anthropic"
+      ai_provider: "openai" | "gemini" | "anthropic" | "openrouter"
       gem_transaction_type: "purchase" | "spend" | "refund"
     }
     CompositeTypes: {
@@ -653,7 +653,7 @@ export type CompositeTypes<
 export const Constants = {
   public: {
     Enums: {
-      ai_provider: ["openai", "gemini", "anthropic"],
+      ai_provider: ["openai", "gemini", "anthropic", "openrouter"],
       gem_transaction_type: ["purchase", "spend", "refund"],
     },
   },
