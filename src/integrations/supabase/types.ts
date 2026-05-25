@@ -367,6 +367,33 @@ export type Database = {
         }
         Relationships: []
       }
+      user_ai_keys: {
+        Row: {
+          api_key: string
+          created_at: string
+          id: string
+          provider: Database["public"]["Enums"]["ai_provider"]
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          api_key: string
+          created_at?: string
+          id?: string
+          provider: Database["public"]["Enums"]["ai_provider"]
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          api_key?: string
+          created_at?: string
+          id?: string
+          provider?: Database["public"]["Enums"]["ai_provider"]
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       user_clothing: {
         Row: {
           category: string
@@ -497,6 +524,7 @@ export type Database = {
       }
     }
     Enums: {
+      ai_provider: "openai" | "gemini" | "anthropic" | "openrouter"
       gem_transaction_type: "purchase" | "spend" | "refund"
     }
     CompositeTypes: {
@@ -625,6 +653,7 @@ export type CompositeTypes<
 export const Constants = {
   public: {
     Enums: {
+      ai_provider: ["openai", "gemini", "anthropic", "openrouter"],
       gem_transaction_type: ["purchase", "spend", "refund"],
     },
   },
