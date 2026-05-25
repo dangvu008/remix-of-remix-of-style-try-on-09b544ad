@@ -91,14 +91,14 @@ Apply the user's requested changes and output ONE corrected image.`;
 
     console.log('Calling AI for image edit...');
 
-    const response = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
+    const response = await fetch(aiCfg.endpoint, {
       method: "POST",
       headers: {
-        Authorization: `Bearer ${LOVABLE_API_KEY}`,
+        Authorization: `Bearer ${aiCfg.apiKey}`,
         "Content-Type": "application/json",
       },
       body: JSON.stringify({
-        model: "google/gemini-3.1-flash-image-preview",
+        model: aiCfg.model,
         messages: [
           {
             role: "user",
