@@ -1,12 +1,11 @@
 import { useState } from 'react';
-import { Bell, User, Bookmark, Settings } from 'lucide-react';
+import { Bell, User, Bookmark } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { LanguageSwitcher } from '@/components/LanguageSwitcher';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { useAuth } from '@/contexts/AuthContext';
 import { GemBalance } from '@/components/gems/GemBalance';
 import { BuyGemsDialog } from '@/components/gems/BuyGemsDialog';
-import { AISettingsDialog } from '@/components/settings/AISettingsDialog';
 import logoImage from '@/assets/logo.png';
 
 interface HeaderProps {
@@ -34,7 +33,6 @@ export const Header = ({
 }: HeaderProps) => {
   const { user } = useAuth();
   const [showBuyGems, setShowBuyGems] = useState(false);
-  const [showAISettings, setShowAISettings] = useState(false);
 
   const getInitials = () => {
     if (user?.user_metadata?.display_name) {
@@ -66,15 +64,6 @@ export const Header = ({
         <div className="flex items-center gap-1">
           <GemBalance onClick={() => setShowBuyGems(true)} />
           {showLanguageSwitcher && <LanguageSwitcher />}
-          <Button
-            variant="ghost"
-            size="iconSm"
-            className="text-foreground"
-            onClick={() => setShowAISettings(true)}
-            aria-label="Cài đặt AI"
-          >
-            <Settings size={20} strokeWidth={1.5} />
-          </Button>
           {showNotification && (
             <>
               <Button 
@@ -119,7 +108,6 @@ export const Header = ({
       </div>
     </header>
     <BuyGemsDialog open={showBuyGems} onOpenChange={setShowBuyGems} />
-    <AISettingsDialog open={showAISettings} onOpenChange={setShowAISettings} />
     </>
   );
 };

@@ -1,4 +1,4 @@
-import { User, Settings, Camera, ShoppingBag, History, HelpCircle, LogOut, ChevronRight } from 'lucide-react';
+import { User, Settings, Camera, ShoppingBag, History, HelpCircle, LogOut, ChevronRight, KeyRound } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { toast } from 'sonner';
 import { useAuth } from '@/contexts/AuthContext';
@@ -6,6 +6,7 @@ import { useLanguage } from '@/contexts/LanguageContext';
 import { useNavigate } from 'react-router-dom';
 import { useEffect, useState } from 'react';
 import { supabase } from '@/integrations/supabase/client';
+import { AISettingsDialog } from '@/components/settings/AISettingsDialog';
 
 interface Profile {
   display_name: string | null;
@@ -23,6 +24,7 @@ export const ProfilePage = ({ onNavigateToHistory }: ProfilePageProps) => {
   const [profile, setProfile] = useState<Profile | null>(null);
   const [historyCount, setHistoryCount] = useState(0);
   const [collectionsCount, setCollectionsCount] = useState(0);
+  const [showAISettings, setShowAISettings] = useState(false);
 
   useEffect(() => {
     if (user) {
@@ -58,6 +60,7 @@ export const ProfilePage = ({ onNavigateToHistory }: ProfilePageProps) => {
 
   const menuItems = [
     { icon: History, label: t('profile_try_on_history'), key: 'history', badge: historyCount > 0 ? historyCount.toString() : undefined },
+    { icon: KeyRound, label: 'Cài đặt AI / API Key', key: 'ai-settings' },
     { icon: ShoppingBag, label: t('profile_my_orders'), key: 'orders' },
     { icon: Settings, label: t('profile_settings'), key: 'settings' },
     { icon: HelpCircle, label: t('profile_help_support'), key: 'help' },
@@ -66,6 +69,8 @@ export const ProfilePage = ({ onNavigateToHistory }: ProfilePageProps) => {
   const handleMenuClick = (key: string) => {
     if (key === 'history' && onNavigateToHistory) {
       onNavigateToHistory();
+    } else if (key === 'ai-settings') {
+      setShowAISettings(true);
     } else {
       toast.info(`${t('profile_developing')} ${menuItems.find(m => m.key === key)?.label}`);
     }
@@ -203,6 +208,8 @@ export const ProfilePage = ({ onNavigateToHistory }: ProfilePageProps) => {
         <p>{t('profile_version')} 1.0.0</p>
         <p className="mt-1">© 2024 Virtual Try-On</p>
       </section>
+
+      <AISettingsDialog open={showAISettings} onOpenChange={setShowAISettings} />
     </div>
   );
 };
