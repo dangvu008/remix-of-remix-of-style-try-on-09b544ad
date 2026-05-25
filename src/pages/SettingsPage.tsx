@@ -65,16 +65,19 @@ export const SettingsPage = ({ onBack }: SettingsPageProps) => {
     openai: '',
     gemini: '',
     anthropic: '',
+    openrouter: '',
   });
   const [savedKeys, setSavedKeys] = useState<Record<Provider, string>>({
     openai: '',
     gemini: '',
     anthropic: '',
+    openrouter: '',
   });
   const [showKey, setShowKey] = useState<Record<Provider, boolean>>({
     openai: false,
     gemini: false,
     anthropic: false,
+    openrouter: false,
   });
   const [loading, setLoading] = useState(true);
   const [savingId, setSavingId] = useState<Provider | null>(null);
