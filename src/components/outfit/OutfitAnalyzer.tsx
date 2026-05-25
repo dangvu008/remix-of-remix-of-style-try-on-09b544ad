@@ -6,6 +6,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 import { DotLottieReact } from '@lottiefiles/dotlottie-react';
 import { useLanguage } from '@/contexts/LanguageContext';
+import { getAIHeaders } from '@/hooks/useAISettings';
 
 interface DetectedItem {
   name: string;
@@ -105,7 +106,8 @@ export const OutfitAnalyzer = ({ imageUrl, existingItems = [], onItemsDetected }
     try {
       // Call AI to analyze the outfit image
       const { data, error } = await supabase.functions.invoke('analyze-outfit-items', {
-        body: { imageUrl }
+        body: { imageUrl },
+        headers: getAIHeaders(),
       });
 
       if (error) throw error;

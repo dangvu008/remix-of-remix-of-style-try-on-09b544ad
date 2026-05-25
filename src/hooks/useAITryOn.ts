@@ -1,6 +1,7 @@
 import { useState, useCallback, useRef } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
+import { getAIHeaders } from '@/hooks/useAISettings';
 
 interface TryOnResult {
   success: boolean;
@@ -81,6 +82,7 @@ export const useAITryOn = () => {
           bodyImage,
           clothingItems,
         },
+        headers: getAIHeaders(),
       });
 
       // Clear progress interval

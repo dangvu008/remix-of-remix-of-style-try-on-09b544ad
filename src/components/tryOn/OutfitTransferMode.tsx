@@ -14,6 +14,7 @@ import { useTryOnHistory } from '@/hooks/useTryOnHistory';
 import { useUserGems } from '@/hooks/useUserGems';
 import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
+import { getAIHeaders } from '@/hooks/useAISettings';
 
 const BODY_IMAGE_STORAGE_KEY = 'tryon_body_image';
 
@@ -223,6 +224,7 @@ export const OutfitTransferMode = () => {
       const { supabase } = await import('@/integrations/supabase/client');
       const { data, error } = await supabase.functions.invoke('analyze-model-image', {
         body: { imageData },
+        headers: getAIHeaders(),
       });
 
       if (error) {
@@ -700,6 +702,7 @@ function useOutfitTransferAI() {
           eyeLockStrict: options?.eyeLockStrict !== false,
           autoRetryOnEyeFail: options?.autoRetryOnEyeFail !== false,
         },
+        headers: getAIHeaders(),
       });
 
       clearInterval(progressInterval);

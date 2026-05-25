@@ -2,6 +2,7 @@ import { useState, useCallback } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { removeBackground, hasTransparentBackground } from '@/utils/backgroundRemoval';
 import { getBodyImageFixSuggestions } from '@/utils/validationSuggestions';
+import { getAIHeaders } from '@/hooks/useAISettings';
 
 export interface ImageAnalysis {
   isPerson: boolean;
@@ -71,7 +72,8 @@ export const useImageValidation = () => {
 
   const analyzeWithAI = useCallback(async (imageBase64: string): Promise<ImageAnalysis> => {
     const { data, error } = await supabase.functions.invoke('analyze-body-image', {
-      body: { imageBase64 }
+      body: { imageBase64 },
+      headers: getAIHeaders(),
     });
 
     if (error) {

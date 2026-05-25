@@ -3,6 +3,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { removeBackground, hasTransparentBackground } from '@/utils/backgroundRemoval';
 import { ClothingCategory } from '@/types/clothing';
 import { getClothingFixSuggestions } from '@/utils/validationSuggestions';
+import { getAIHeaders } from '@/hooks/useAISettings';
 
 export interface ClothingAnalysis {
   isClothing: boolean;
@@ -111,7 +112,8 @@ export const useClothingValidation = () => {
 
   const analyzeWithAI = useCallback(async (imageBase64: string, expectedCategory?: ClothingCategory): Promise<ClothingAnalysis> => {
     const { data, error } = await supabase.functions.invoke('analyze-clothing-image', {
-      body: { imageBase64, expectedCategory }
+      body: { imageBase64, expectedCategory },
+      headers: getAIHeaders(),
     });
 
     if (error) {
