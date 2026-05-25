@@ -1,9 +1,10 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+import { getAIConfig, AI_CORS_ALLOW_HEADERS } from '../_shared/aiProvider.ts';
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
+  'Access-Control-Allow-Headers': AI_CORS_ALLOW_HEADERS,
 };
 
 serve(async (req) => {
@@ -52,10 +53,7 @@ serve(async (req) => {
       );
     }
 
-    const LOVABLE_API_KEY = Deno.env.get('LOVABLE_API_KEY');
-    if (!LOVABLE_API_KEY) {
-      throw new Error('LOVABLE_API_KEY is not configured');
-    }
+    // AI provider is resolved per request (supports user-supplied API keys via headers).
 
     console.log('Starting virtual try-on process...');
     console.log('Clothing items:', items.map(i => i.name).join(', '));
@@ -191,16 +189,17 @@ OUTPUT: Generate ONE photorealistic image showing the person WEARING all specifi
 
     for (let i = 0; i < attempts.length; i++) {
       const { model } = attempts[i];
-      console.log(`AI attempt ${i + 1}/${attempts.length} with model:`, model);
+      const aiCfg = getAIConfig(req, { kind: 'image', imageModel: model });
+      console.log(`AI attempt ${i + 1}/${attempts.length} via ${aiCfg.source}, model:`, aiCfg.model);
 
-      const response = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
+      const response = await fetch(aiCfg.endpoint, {
         method: "POST",
         headers: {
-          Authorization: `Bearer ${LOVABLE_API_KEY}`,
+          Authorization: `Bearer ${aiCfg.apiKey}`,
           "Content-Type": "application/json",
         },
         body: JSON.stringify({
-          model,
+          model: aiCfg.model,
           messages: [
             {
               role: "user",

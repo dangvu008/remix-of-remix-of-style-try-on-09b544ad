@@ -1,9 +1,10 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+import { getAIConfig, AI_CORS_ALLOW_HEADERS } from '../_shared/aiProvider.ts';
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version',
+  'Access-Control-Allow-Headers': AI_CORS_ALLOW_HEADERS,
 };
 
 serve(async (req) => {
@@ -45,10 +46,7 @@ serve(async (req) => {
       );
     }
 
-    const LOVABLE_API_KEY = Deno.env.get('LOVABLE_API_KEY');
-    if (!LOVABLE_API_KEY) {
-      throw new Error('LOVABLE_API_KEY is not configured');
-    }
+    // AI provider is resolved per request (supports user-supplied API keys via headers).
 
     console.log('Starting outfit transfer process...');
 
@@ -197,13 +195,14 @@ OUTPUT: ONE photorealistic image of the TARGET PERSON in their original pose, wi
 
       for (let i = 0; i < models.length; i++) {
         const model = models[i];
-        console.log(`Render with model: ${model}`);
+        const aiCfg = getAIConfig(req, { kind: 'image', imageModel: model });
+        console.log(`Render via ${aiCfg.source}, model: ${aiCfg.model}`);
 
-        const response = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
+        const response = await fetch(aiCfg.endpoint, {
           method: "POST",
-          headers: { Authorization: `Bearer ${LOVABLE_API_KEY}`, "Content-Type": "application/json" },
+          headers: { Authorization: `Bearer ${aiCfg.apiKey}`, "Content-Type": "application/json" },
           body: JSON.stringify({
-            model,
+            model: aiCfg.model,
             messages: [{ role: "user", content: contentArray }],
             modalities: ["image", "text"],
           }),
@@ -247,11 +246,12 @@ Respond ONLY with compact JSON, no markdown:
 
 Pass: eye_identity_score >= 85 AND all four flags true.`;
 
-        const resp = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
+        const aiCfg = getAIConfig(req, { kind: 'text', textModel: 'google/gemini-2.5-flash' });
+        const resp = await fetch(aiCfg.endpoint, {
           method: "POST",
-          headers: { Authorization: `Bearer ${LOVABLE_API_KEY}`, "Content-Type": "application/json" },
+          headers: { Authorization: `Bearer ${aiCfg.apiKey}`, "Content-Type": "application/json" },
           body: JSON.stringify({
-            model: "google/gemini-2.5-flash",
+            model: aiCfg.model,
             messages: [{
               role: "user",
               content: [
