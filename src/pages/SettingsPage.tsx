@@ -7,7 +7,7 @@ import { toast } from 'sonner';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/contexts/AuthContext';
 
-type Provider = 'openai' | 'gemini' | 'anthropic';
+type Provider = 'openai' | 'gemini' | 'anthropic' | 'openrouter';
 
 interface ProviderConfig {
   id: Provider;
@@ -15,6 +15,7 @@ interface ProviderConfig {
   placeholder: string;
   helpUrl: string;
   prefix?: string;
+  description?: string;
 }
 
 const PROVIDERS: ProviderConfig[] = [
@@ -37,6 +38,14 @@ const PROVIDERS: ProviderConfig[] = [
     placeholder: 'sk-ant-...',
     helpUrl: 'https://console.anthropic.com/settings/keys',
     prefix: 'sk-ant-',
+  },
+  {
+    id: 'openrouter',
+    label: 'OpenRouter',
+    placeholder: 'sk-or-...',
+    helpUrl: 'https://openrouter.ai/keys',
+    prefix: 'sk-or-',
+    description: 'Truy cập GPT, Claude, Llama, Mistral... qua một key duy nhất.',
   },
 ];
 
