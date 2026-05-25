@@ -7,7 +7,7 @@ import { toast } from 'sonner';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/contexts/AuthContext';
 
-type Provider = 'openai' | 'gemini' | 'anthropic';
+type Provider = 'openai' | 'gemini' | 'anthropic' | 'openrouter';
 
 interface ProviderConfig {
   id: Provider;
@@ -15,6 +15,7 @@ interface ProviderConfig {
   placeholder: string;
   helpUrl: string;
   prefix?: string;
+  description?: string;
 }
 
 const PROVIDERS: ProviderConfig[] = [
@@ -38,6 +39,14 @@ const PROVIDERS: ProviderConfig[] = [
     helpUrl: 'https://console.anthropic.com/settings/keys',
     prefix: 'sk-ant-',
   },
+  {
+    id: 'openrouter',
+    label: 'OpenRouter',
+    placeholder: 'sk-or-...',
+    helpUrl: 'https://openrouter.ai/keys',
+    prefix: 'sk-or-',
+    description: 'Truy cập GPT, Claude, Llama, Mistral... qua một key duy nhất.',
+  },
 ];
 
 const maskKey = (key: string) => {
@@ -56,16 +65,19 @@ export const SettingsPage = ({ onBack }: SettingsPageProps) => {
     openai: '',
     gemini: '',
     anthropic: '',
+    openrouter: '',
   });
   const [savedKeys, setSavedKeys] = useState<Record<Provider, string>>({
     openai: '',
     gemini: '',
     anthropic: '',
+    openrouter: '',
   });
   const [showKey, setShowKey] = useState<Record<Provider, boolean>>({
     openai: false,
     gemini: false,
     anthropic: false,
+    openrouter: false,
   });
   const [loading, setLoading] = useState(true);
   const [savingId, setSavingId] = useState<Provider | null>(null);
@@ -81,7 +93,7 @@ export const SettingsPage = ({ onBack }: SettingsPageProps) => {
         .select('provider, api_key')
         .eq('user_id', user.id);
       if (!error && data) {
-        const next = { openai: '', gemini: '', anthropic: '' } as Record<Provider, string>;
+        const next = { openai: '', gemini: '', anthropic: '', openrouter: '' } as Record<Provider, string>;
         data.forEach((row: any) => {
           next[row.provider as Provider] = row.api_key;
         });
