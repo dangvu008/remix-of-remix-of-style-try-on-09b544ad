@@ -40,10 +40,7 @@ serve(async (req) => {
 
     console.log('Authenticated user:', user.id);
 
-    const { bodyImage, clothingItems, eyeLockStrict, autoRetryOnEyeFail } = await req.json();
-    // Defaults: strict eye lock ON, auto-retry ON. Eye check only runs when hair/hat is in play (where face drift is common).
-    const strictEyeLock = eyeLockStrict !== false;
-    const autoRetry = autoRetryOnEyeFail !== false;
+    const { bodyImage, clothingItems } = await req.json();
 
     // Support both single item (legacy) and multiple items
     const items: Array<{ imageUrl: string; name: string; category?: string }> = clothingItems || [];
@@ -190,164 +187,137 @@ OUTPUT: Generate ONE photorealistic image showing the person WEARING all specifi
       { model: "google/gemini-3-pro-image-preview" },
     ];
 
-    type RenderResult =
-      | { ok: true; image: string; message: string }
-      | { ok: false; status?: number; error: string };
+    let lastTextResponse: string | undefined;
 
-    async function renderOnce(extraInstruction: string | null): Promise<RenderResult> {
-      // Build per-call content array, optionally prepending an extra correction instruction
-      const callContent = extraInstruction
-        ? [{ type: "text", text: extraInstruction }, ...contentArray]
-        : contentArray;
+    for (let i = 0; i < attempts.length; i++) {
+      const { model } = attempts[i];
+      console.log(`AI attempt ${i + 1}/${attempts.length} with model:`, model);
 
-      for (let i = 0; i < attempts.length; i++) {
-        const { model } = attempts[i];
-        console.log(`AI attempt ${i + 1}/${attempts.length} with model:`, model);
-
-        const response = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
-          method: "POST",
-          headers: {
-            Authorization: `Bearer ${LOVABLE_API_KEY}`,
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify({
-            model,
-            messages: [{ role: "user", content: callContent }],
-            modalities: ["image", "text"],
-          }),
-        });
-
-        if (!response.ok) {
-          const errorText = await response.text();
-          console.error('AI Gateway error:', response.status, errorText);
-          if (response.status === 429) return { ok: false, status: 429, error: 'Quá nhiều yêu cầu, vui lòng thử lại sau.' };
-          if (response.status === 402) return { ok: false, status: 402, error: 'Hết hạn mức sử dụng AI, vui lòng nạp thêm credits.' };
-          if (i < attempts.length - 1) continue;
-          return { ok: false, status: response.status, error: `AI Gateway error: ${response.status}` };
-        }
-
-        const responseText = await response.text();
-        if (!responseText || responseText.trim() === '') {
-          if (i < attempts.length - 1) continue;
-          return { ok: false, error: 'AI trả về kết quả rỗng. Vui lòng thử lại.' };
-        }
-        let data;
-        try { data = JSON.parse(responseText); } catch {
-          if (i < attempts.length - 1) continue;
-          return { ok: false, error: 'Không thể đọc kết quả từ AI. Vui lòng thử lại.' };
-        }
-        const message = data.choices?.[0]?.message;
-        const generatedImage = message?.images?.[0]?.image_url?.url;
-        if (generatedImage) {
-          return { ok: true, image: generatedImage, message: message?.content || 'Đã tạo hình ảnh thử đồ thành công!' };
-        }
-        if (i < attempts.length - 1) continue;
-        return { ok: false, error: 'Không thể tạo hình ảnh thử đồ. Vui lòng thử lại.' };
-      }
-      return { ok: false, error: 'Không thể tạo hình ảnh thử đồ. Vui lòng thử lại.' };
-    }
-
-    async function evaluateEyeFidelity(targetUrl: string, outputUrl: string): Promise<{ score: number; passed: boolean; issues: string[] } | null> {
-      try {
-        const evalPrompt = `You are a strict face-identity auditor. Compare the EYE REGION ONLY (both eyes: eyelids, iris color, eye shape, gaze direction, eye spacing, eye corners, under-eye area) between the TARGET image and the OUTPUT image. Ignore hair, clothing, background, lighting.
-
-Respond ONLY with compact JSON, no markdown:
-{"eye_identity_score": 0-100, "iris_color_match": true|false, "eye_shape_match": true|false, "gaze_match": true|false, "size_position_match": true|false, "issues": ["short issue strings"]}
-
-Pass: eye_identity_score >= 85 AND all four flags true.`;
-
-        const resp = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
-          method: "POST",
-          headers: { Authorization: `Bearer ${LOVABLE_API_KEY}`, "Content-Type": "application/json" },
-          body: JSON.stringify({
-            model: "google/gemini-2.5-flash",
-            messages: [{
+      const response = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${LOVABLE_API_KEY}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          model,
+          messages: [
+            {
               role: "user",
-              content: [
-                { type: "text", text: evalPrompt },
-                { type: "text", text: "TARGET (ground truth):" },
-                { type: "image_url", image_url: { url: targetUrl } },
-                { type: "text", text: "OUTPUT (to verify):" },
-                { type: "image_url", image_url: { url: outputUrl } },
-              ],
-            }],
-          }),
-        });
-        if (!resp.ok) { console.warn('Eye check skipped, status', resp.status); return null; }
-        const data = await resp.json();
-        const text: string = data?.choices?.[0]?.message?.content ?? '';
-        const jsonMatch = text.match(/\{[\s\S]*\}/);
-        if (!jsonMatch) { console.warn('Eye check skipped, no JSON'); return null; }
-        const parsed = JSON.parse(jsonMatch[0]);
-        const score = Number(parsed.eye_identity_score ?? 0);
-        const flagsOk = parsed.iris_color_match && parsed.eye_shape_match && parsed.gaze_match && parsed.size_position_match;
-        const issues: string[] = Array.isArray(parsed.issues) ? parsed.issues.map(String) : [];
-        return { score, passed: score >= 85 && !!flagsOk, issues };
-      } catch (e) {
-        console.warn('Eye check error:', e);
-        return null;
+              content: contentArray,
+            },
+          ],
+          modalities: ["image", "text"],
+        }),
+      });
+
+      if (!response.ok) {
+        const errorText = await response.text();
+        console.error('AI Gateway error:', response.status, errorText);
+
+        // Surface these to the client as JSON (avoid non-2xx so the client can read the message)
+        if (response.status === 429) {
+          return new Response(
+            JSON.stringify({ success: false, code: 429, error: 'Quá nhiều yêu cầu, vui lòng thử lại sau.' }),
+            { status: 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+          );
+        }
+        if (response.status === 402) {
+          return new Response(
+            JSON.stringify({ success: false, code: 402, error: 'Hết hạn mức sử dụng AI, vui lòng nạp thêm credits.' }),
+            { status: 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+          );
+        }
+
+        // If the first model fails (e.g., 400), try the fallback model once.
+        if (i < attempts.length - 1) {
+          console.log('Retrying with fallback model due to non-OK response...');
+          continue;
+        }
+
+        return new Response(
+          JSON.stringify({ success: false, error: `AI Gateway error: ${response.status}` }),
+          { status: 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+        );
       }
-    }
 
-    // Only run eye fidelity check + auto re-render when the head region is being modified (hair/hat).
-    // For standard outfit changes, skip to save credits/latency.
-    const shouldRunEyeCheck = strictEyeLock && hasHairHat;
-    const MAX_RENDERS = shouldRunEyeCheck && autoRetry ? 3 : 1;
+      // Safely parse response body
+      const responseText = await response.text();
+      console.log('Raw response length:', responseText.length);
+      
+      if (!responseText || responseText.trim() === '') {
+        console.error('Empty response from AI Gateway');
+        if (i < attempts.length - 1) {
+          console.log('Retrying with fallback model due to empty response...');
+          continue;
+        }
+        return new Response(
+          JSON.stringify({ success: false, error: 'AI trả về kết quả rỗng. Vui lòng thử lại.' }),
+          { status: 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+        );
+      }
 
-    let best: { image: string; message: string; score: number } | null = null;
-    let lastEyeCheck: { score: number; passed: boolean; issues: string[]; attempts: number } | null = null;
-    let lastError: { status?: number; error: string } | null = null;
+      let data;
+      try {
+        data = JSON.parse(responseText);
+      } catch (parseError) {
+        console.error('Failed to parse AI response:', parseError, 'Response:', responseText.substring(0, 500));
+        if (i < attempts.length - 1) {
+          console.log('Retrying with fallback model due to JSON parse error...');
+          continue;
+        }
+        return new Response(
+          JSON.stringify({ success: false, error: 'Không thể đọc kết quả từ AI. Vui lòng thử lại.' }),
+          { status: 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+        );
+      }
 
-    for (let attempt = 1; attempt <= MAX_RENDERS; attempt++) {
-      const extra = attempt > 1 && lastEyeCheck
-        ? `!!! EYE REGRESSION CORRECTION (attempt ${attempt}) !!!\nThe previous render altered the ORIGINAL person's eyes. Detected issues: ${lastEyeCheck.issues.join('; ') || 'eye identity drift'}. You MUST copy the eye region (eyelids, iris color/pattern, pupil, eye shape, eye corners, gaze direction, eye spacing, eyelashes, under-eye shadows) PIXEL-IDENTICALLY from the ORIGINAL photo. Do not redraw, smooth, beautify, recolor, or change gaze. Treat eye pixels as read-only.\n\n`
-        : null;
+      const message = data.choices?.[0]?.message;
 
-      console.log(`Render attempt ${attempt}/${MAX_RENDERS}${extra ? ' (with eye-correction)' : ''}`);
-      const r = await renderOnce(extra);
-      if (!r.ok) {
-        lastError = { status: r.status, error: r.error };
-        if (r.status === 429 || r.status === 402) break;
+      console.log('AI response structure:', JSON.stringify({
+        hasChoices: !!data.choices,
+        messageKeys: message ? Object.keys(message) : [],
+        hasImages: !!message?.images,
+        imageCount: message?.images?.length || 0,
+      }));
+
+      const generatedImage = message?.images?.[0]?.image_url?.url;
+      lastTextResponse = message?.content;
+
+      if (generatedImage) {
+        console.log('Virtual try-on completed successfully');
+        return new Response(
+          JSON.stringify({
+            success: true,
+            generatedImage,
+            message: lastTextResponse || 'Đã tạo hình ảnh thử đồ thành công!',
+          }),
+          { headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+        );
+      }
+
+      console.error('No image generated in response:', JSON.stringify(data));
+
+      // If we have more attempts left, try again.
+      if (i < attempts.length - 1) {
+        console.log('No image returned; retrying with fallback model/prompt...');
         continue;
       }
 
-      if (!shouldRunEyeCheck) {
-        best = { image: r.image, message: r.message, score: 100 };
-        break;
-      }
-
-      const check = await evaluateEyeFidelity(bodyImage, r.image);
-      if (!check) {
-        // Eye check unavailable — accept this render
-        best = { image: r.image, message: r.message, score: 0 };
-        lastEyeCheck = { score: 0, passed: true, issues: ['eye-check unavailable'], attempts: attempt };
-        break;
-      }
-      lastEyeCheck = { ...check, attempts: attempt };
-      if (!best || check.score > best.score) best = { image: r.image, message: r.message, score: check.score };
-      console.log(`Eye check attempt ${attempt}: score=${check.score} passed=${check.passed}`);
-      if (check.passed) break;
-    }
-
-    if (best) {
-      console.log('Virtual try-on completed successfully');
+      // Surface AI failure as a readable JSON response (non-2xx would hide body from the client SDK)
       return new Response(
         JSON.stringify({
-          success: true,
-          generatedImage: best.image,
-          message: best.message,
-          eyeCheck: lastEyeCheck,
+          success: false,
+          error: 'Không thể tạo hình ảnh thử đồ. Vui lòng thử lại.',
+          textResponse: lastTextResponse,
         }),
-        { headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+        { status: 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
       );
     }
 
+    // Should never reach here
     return new Response(
-      JSON.stringify({
-        success: false,
-        code: lastError?.status,
-        error: lastError?.error || 'Không thể tạo hình ảnh thử đồ. Vui lòng thử lại.',
-      }),
+      JSON.stringify({ success: false, error: 'Không thể tạo hình ảnh thử đồ. Vui lòng thử lại.' }),
       { status: 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
     );
 

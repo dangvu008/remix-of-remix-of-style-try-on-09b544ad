@@ -13,8 +13,6 @@
     "test:run": "vitest run"
   },
   "dependencies": {
-    "@fontsource/cormorant-garamond": "^5.2.11",
-    "@fontsource/karla": "^5.2.8",
     "@hookform/resolvers": "^3.10.0",
     "@huggingface/transformers": "^3.8.1",
     "@lottiefiles/dotlottie-react": "^0.17.10",
