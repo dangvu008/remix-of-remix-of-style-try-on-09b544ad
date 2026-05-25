@@ -1,5 +1,5 @@
 // Shared helper to pick AI provider based on per-request headers.
-// Supports user-supplied API keys (Gemini / OpenAI) via OpenAI-compatible endpoints,
+// Supports user-supplied API keys (Gemini / OpenAI / OpenRouter) via OpenAI-compatible endpoints,
 // falling back to the Lovable AI Gateway when no user key is supplied.
 
 export type AIKind = 'text' | 'image';
@@ -8,13 +8,14 @@ export interface AIConfig {
   endpoint: string;
   apiKey: string;
   model: string;
-  source: 'lovable' | 'user-gemini' | 'user-openai';
+  source: 'lovable' | 'user-gemini' | 'user-openai' | 'user-openrouter';
+  extraHeaders?: Record<string, string>;
 }
 
 export interface AIConfigOptions {
   kind?: AIKind;
-  textModel?: string;        // default Lovable text model (e.g. google/gemini-2.5-flash-lite)
-  imageModel?: string;       // default Lovable image model (e.g. google/gemini-3.1-flash-image-preview)
+  textModel?: string;
+  imageModel?: string;
   fallbackTextModel?: string;
   fallbackImageModel?: string;
 }
@@ -23,16 +24,16 @@ export function getAIConfig(req: Request, opts: AIConfigOptions = {}): AIConfig 
   const kind: AIKind = opts.kind ?? 'text';
   const provider = (req.headers.get('x-user-ai-provider') || '').toLowerCase();
   const userKey = req.headers.get('x-user-ai-key') || '';
+  const userModel = (req.headers.get('x-user-ai-model') || '').trim();
 
   const defaultText = opts.textModel || 'google/gemini-2.5-flash-lite';
   const defaultImage = opts.imageModel || 'google/gemini-3.1-flash-image-preview';
 
   if (userKey && provider === 'gemini') {
-    const model = (kind === 'image' ? defaultImage : defaultText).replace(/^google\//, '');
+    const model = (userModel || (kind === 'image' ? defaultImage : defaultText)).replace(/^google\//, '');
     return {
       endpoint: 'https://generativelanguage.googleapis.com/v1beta/openai/chat/completions',
       apiKey: userKey,
-      // Gemini OpenAI-compat expects bare model id (e.g. gemini-2.5-flash-lite)
       model,
       source: 'user-gemini',
     };
@@ -42,13 +43,29 @@ export function getAIConfig(req: Request, opts: AIConfigOptions = {}): AIConfig 
     return {
       endpoint: 'https://api.openai.com/v1/chat/completions',
       apiKey: userKey,
-      model: 'gpt-4o-mini',
+      model: userModel || 'gpt-4o-mini',
       source: 'user-openai',
     };
   }
 
-  // Fallback to Lovable AI gateway (also used when user picked OpenAI for an image task,
-  // since OpenAI's chat-completions endpoint doesn't support image modalities).
+  if (userKey && provider === 'openrouter') {
+    // OpenRouter is OpenAI-compatible and supports both text and image models
+    // (including google/gemini-2.5-flash-image-preview for image generation).
+    const defaultORText = 'google/gemini-2.5-flash';
+    const defaultORImage = 'google/gemini-2.5-flash-image-preview';
+    return {
+      endpoint: 'https://openrouter.ai/api/v1/chat/completions',
+      apiKey: userKey,
+      model: userModel || (kind === 'image' ? defaultORImage : defaultORText),
+      source: 'user-openrouter',
+      extraHeaders: {
+        'HTTP-Referer': 'https://lovable.dev',
+        'X-Title': 'Lovable Virtual Try-On',
+      },
+    };
+  }
+
+  // Fallback to Lovable AI gateway.
   const LOVABLE_API_KEY = Deno.env.get('LOVABLE_API_KEY');
   if (!LOVABLE_API_KEY) {
     throw new Error('LOVABLE_API_KEY is not configured');
@@ -63,4 +80,4 @@ export function getAIConfig(req: Request, opts: AIConfigOptions = {}): AIConfig 
 
 // CORS header value that includes the custom headers used to pass user keys.
 export const AI_CORS_ALLOW_HEADERS =
-  'authorization, x-client-info, apikey, content-type, x-user-ai-provider, x-user-ai-key, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version';
+  'authorization, x-client-info, apikey, content-type, x-user-ai-provider, x-user-ai-key, x-user-ai-model, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version';

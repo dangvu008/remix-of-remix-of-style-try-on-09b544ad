@@ -44,6 +44,7 @@ Deno.serve(async (req: Request) => {
       headers: {
         'Authorization': `Bearer ${aiCfg.apiKey}`,
         'Content-Type': 'application/json',
+        ...(aiCfg.extraHeaders || {}),
       },
       body: JSON.stringify({
         model: aiCfg.model,

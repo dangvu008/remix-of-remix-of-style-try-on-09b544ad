@@ -47,6 +47,7 @@ Only respond with the JSON object, nothing else.`;
       headers: {
         'Authorization': `Bearer ${aiCfg.apiKey}`,
         'Content-Type': 'application/json',
+        ...(aiCfg.extraHeaders || {}),
       },
       body: JSON.stringify({
         model: aiCfg.model,

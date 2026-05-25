@@ -67,6 +67,7 @@ Return ONLY the JSON, no markdown or extra text.`;
       headers: {
         Authorization: `Bearer ${aiCfg.apiKey}`,
         "Content-Type": "application/json",
+        ...(aiCfg.extraHeaders || {}),
       },
       body: JSON.stringify({
         model: aiCfg.model,

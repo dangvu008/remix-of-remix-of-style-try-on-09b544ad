@@ -197,6 +197,7 @@ OUTPUT: Generate ONE photorealistic image showing the person WEARING all specifi
         headers: {
           Authorization: `Bearer ${aiCfg.apiKey}`,
           "Content-Type": "application/json",
+          ...(aiCfg.extraHeaders || {}),
         },
         body: JSON.stringify({
           model: aiCfg.model,
