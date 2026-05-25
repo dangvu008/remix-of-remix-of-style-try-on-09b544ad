@@ -1,8 +1,9 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
+import { getAIConfig, AI_CORS_ALLOW_HEADERS } from '../_shared/aiProvider.ts';
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
+  'Access-Control-Allow-Headers': AI_CORS_ALLOW_HEADERS,
 };
 
 interface DetectedItem {
@@ -28,22 +29,24 @@ Deno.serve(async (req: Request) => {
       );
     }
 
-    const LOVABLE_API_KEY = Deno.env.get('LOVABLE_API_KEY');
-    if (!LOVABLE_API_KEY) {
+    let aiCfg;
+    try {
+      aiCfg = getAIConfig(req, { kind: 'text' });
+    } catch {
       return new Response(
         JSON.stringify({ items: getMockAnalysis(), source: 'mock' }),
         { headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
       );
     }
 
-    const response = await fetch('https://ai.gateway.lovable.dev/v1/chat/completions', {
+    const response = await fetch(aiCfg.endpoint, {
       method: 'POST',
       headers: {
-        'Authorization': `Bearer ${LOVABLE_API_KEY}`,
+        'Authorization': `Bearer ${aiCfg.apiKey}`,
         'Content-Type': 'application/json',
       },
       body: JSON.stringify({
-        model: 'google/gemini-2.5-flash-lite',
+        model: aiCfg.model,
         messages: [
           {
             role: 'user',
