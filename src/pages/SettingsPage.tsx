@@ -93,7 +93,7 @@ export const SettingsPage = ({ onBack }: SettingsPageProps) => {
         .select('provider, api_key')
         .eq('user_id', user.id);
       if (!error && data) {
-        const next = { openai: '', gemini: '', anthropic: '' } as Record<Provider, string>;
+        const next = { openai: '', gemini: '', anthropic: '', openrouter: '' } as Record<Provider, string>;
         data.forEach((row: any) => {
           next[row.provider as Provider] = row.api_key;
         });
