@@ -200,7 +200,7 @@ OUTPUT: ONE photorealistic image of the TARGET PERSON in their original pose, wi
 
         const response = await fetch(aiCfg.endpoint, {
           method: "POST",
-          headers: { Authorization: `Bearer ${aiCfg.apiKey}`, "Content-Type": "application/json" },
+          headers: { Authorization: `Bearer ${aiCfg.apiKey}`, "Content-Type": "application/json", ...(aiCfg.extraHeaders || {}) },
           body: JSON.stringify({
             model: aiCfg.model,
             messages: [{ role: "user", content: contentArray }],
@@ -249,7 +249,7 @@ Pass: eye_identity_score >= 85 AND all four flags true.`;
         const aiCfg = getAIConfig(req, { kind: 'text', textModel: 'google/gemini-2.5-flash' });
         const resp = await fetch(aiCfg.endpoint, {
           method: "POST",
-          headers: { Authorization: `Bearer ${aiCfg.apiKey}`, "Content-Type": "application/json" },
+          headers: { Authorization: `Bearer ${aiCfg.apiKey}`, "Content-Type": "application/json", ...(aiCfg.extraHeaders || {}) },
           body: JSON.stringify({
             model: aiCfg.model,
             messages: [{

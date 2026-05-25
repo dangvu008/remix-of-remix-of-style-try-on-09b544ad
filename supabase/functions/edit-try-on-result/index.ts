@@ -96,6 +96,7 @@ Apply the user's requested changes and output ONE corrected image.`;
       headers: {
         Authorization: `Bearer ${aiCfg.apiKey}`,
         "Content-Type": "application/json",
+        ...(aiCfg.extraHeaders || {}),
       },
       body: JSON.stringify({
         model: aiCfg.model,
