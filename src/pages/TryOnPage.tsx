@@ -22,6 +22,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { useClothingValidation } from '@/hooks/useClothingValidation';
 import { useCategoryCorrections } from '@/hooks/useCategoryCorrections';
+import { getAIHeaders } from '@/hooks/useAISettings';
 import { toast } from 'sonner';
 import { useUserGems } from '@/hooks/useUserGems';
 import { InsufficientGemsDialog } from '@/components/gems/InsufficientGemsDialog';
@@ -547,6 +548,7 @@ export const TryOnPage = ({ initialItem, reuseBodyImage, reuseClothingItems = []
           instruction,
           clothingItems: compressedClothingItems,
         },
+        headers: getAIHeaders(),
       });
 
       if (error) {
