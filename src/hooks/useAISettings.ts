@@ -1,15 +1,19 @@
 import { useEffect, useState, useCallback } from 'react';
 
-export type AIProvider = 'lovable' | 'gemini' | 'openai';
+export type AIProvider = 'lovable' | 'gemini' | 'openai' | 'openrouter';
 
 export interface AISettings {
   provider: AIProvider;
   apiKey: string;
+  // Optional custom model override (mainly for OpenRouter where user picks the model id)
+  model?: string;
 }
 
 const STORAGE_KEY = 'ai_settings_v1';
 
-const defaults: AISettings = { provider: 'lovable', apiKey: '' };
+const defaults: AISettings = { provider: 'lovable', apiKey: '', model: '' };
+
+const VALID: AIProvider[] = ['lovable', 'gemini', 'openai', 'openrouter'];
 
 function read(): AISettings {
   try {
@@ -17,8 +21,9 @@ function read(): AISettings {
     if (!raw) return defaults;
     const parsed = JSON.parse(raw);
     return {
-      provider: (['lovable', 'gemini', 'openai'].includes(parsed.provider) ? parsed.provider : 'lovable') as AIProvider,
+      provider: (VALID.includes(parsed.provider) ? parsed.provider : 'lovable') as AIProvider,
       apiKey: typeof parsed.apiKey === 'string' ? parsed.apiKey : '',
+      model: typeof parsed.model === 'string' ? parsed.model : '',
     };
   } catch {
     return defaults;
@@ -28,10 +33,12 @@ function read(): AISettings {
 export function getAIHeaders(): Record<string, string> {
   const s = read();
   if (s.provider !== 'lovable' && s.apiKey.trim()) {
-    return {
+    const h: Record<string, string> = {
       'x-user-ai-provider': s.provider,
       'x-user-ai-key': s.apiKey.trim(),
     };
+    if (s.model && s.model.trim()) h['x-user-ai-model'] = s.model.trim();
+    return h;
   }
   return {};
 }
