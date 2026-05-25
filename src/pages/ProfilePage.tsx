@@ -1,4 +1,4 @@
-import { User, Settings, Camera, ShoppingBag, History, HelpCircle, LogOut, ChevronRight, Key } from 'lucide-react';
+import { User, Settings, Camera, ShoppingBag, History, HelpCircle, LogOut, ChevronRight } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { toast } from 'sonner';
 import { useAuth } from '@/contexts/AuthContext';
@@ -14,10 +14,9 @@ interface Profile {
 
 interface ProfilePageProps {
   onNavigateToHistory?: () => void;
-  onNavigateToSettings?: () => void;
 }
 
-export const ProfilePage = ({ onNavigateToHistory, onNavigateToSettings }: ProfilePageProps) => {
+export const ProfilePage = ({ onNavigateToHistory }: ProfilePageProps) => {
   const { user, signOut, loading } = useAuth();
   const { t } = useLanguage();
   const navigate = useNavigate();
@@ -59,17 +58,14 @@ export const ProfilePage = ({ onNavigateToHistory, onNavigateToSettings }: Profi
 
   const menuItems = [
     { icon: History, label: t('profile_try_on_history'), key: 'history', badge: historyCount > 0 ? historyCount.toString() : undefined },
-    { icon: Key, label: 'API Keys AI', key: 'settings' },
     { icon: ShoppingBag, label: t('profile_my_orders'), key: 'orders' },
-    { icon: Settings, label: t('profile_settings'), key: 'settings_misc' },
+    { icon: Settings, label: t('profile_settings'), key: 'settings' },
     { icon: HelpCircle, label: t('profile_help_support'), key: 'help' },
   ];
 
   const handleMenuClick = (key: string) => {
     if (key === 'history' && onNavigateToHistory) {
       onNavigateToHistory();
-    } else if (key === 'settings' && onNavigateToSettings) {
-      onNavigateToSettings();
     } else {
       toast.info(`${t('profile_developing')} ${menuItems.find(m => m.key === key)?.label}`);
     }

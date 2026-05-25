@@ -33,7 +33,7 @@ export const AddClothingDialog = ({
   const [cropDialog, setCropDialog] = useState<{ image: string; sourceName: string } | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
-  const isHairHatSlot = false;
+  const isHairHatSlot = targetCategory === 'hair_hat';
   
   const { 
     validateAndProcessClothing, 

@@ -68,20 +68,15 @@ serve(async (req) => {
     const clothingList = items.map((item, idx) => `${idx + 1}. ${item.name}`).join('\n');
     const hasHairHat = items.some(i => (i.category || '').toLowerCase() === 'hair_hat');
 
-    // Detect eyewear (sunglasses/glasses) — these cover the eyes so pixel-level eye comparison is impossible.
-    const isEyewear = (s: string) => {
-      const t = s.toLowerCase();
-      return t.includes('sunglass') || t.includes('eyeglass') || /\bglasses?\b/.test(t) || t.includes('kính') || t.includes('kinh ');
-    };
-    const hasEyewear = items.some(i => isEyewear(i.name) || isEyewear(i.category || ''));
+    // Top-priority face safety block, only when hair/hat is involved (ported from outfit-transfer)
+    const faceSafetyBlock = hasHairHat
+      ? `\n\n!!! FACE SAFETY MASK — EYES/FACE ARE READ-ONLY PIXELS !!!
+Because this request changes hair and/or headwear, create a protected FACE SAFETY MASK from the ORIGINAL PERSON before any generation. This mask includes both eyes, eyelids, iris/pupil color, eye corners, under-eye area, eyebrows, nose, mouth, cheeks, jawline, chin, ears, skin texture, moles/freckles, and exact facial geometry. These pixels are READ-ONLY and must be copied from the ORIGINAL PERSON with no redraw, no smoothing, no beautification, no symmetry correction, no gaze change, and no identity blending.
 
-    // FACE SAFETY MASK — apply ALWAYS, regardless of category. Face must never be redrawn.
-    const faceSafetyBlock = `\n\n!!! FACE SAFETY MASK — FACE PIXELS ARE READ-ONLY !!!
-Create a protected FACE SAFETY MASK from the ORIGINAL PERSON before any generation. This mask includes both eyes, eyelids, iris/pupil color, eye corners, under-eye area, eyebrows, nose, mouth, cheeks, jawline, chin, ears, skin tone, skin texture, moles/freckles, and exact facial geometry. These pixels are READ-ONLY and must be copied PIXEL-IDENTICALLY from the ORIGINAL PERSON with no redraw, no smoothing, no beautification, no slimming, no symmetry correction, no gaze change, and NO identity blending with any reference image. The reference images contribute CLOTHING ONLY — never face, never skin, never identity.
+EYE LOCK (MOST IMPORTANT): The ORIGINAL person's eyes must remain pixel-identical: same size, spacing, eyelid folds, gaze direction, iris color, catchlights, eye corners, eyelashes, and under-eye shadows. Do NOT enlarge, sharpen, stylize, rotate, brighten, or replace the eyes. If the eyes differ from the original photo in any way, the output is invalid and must be regenerated.
 
-FACE LOCK (MOST IMPORTANT): The ORIGINAL person's facial identity must remain 100% intact. Same age, same gender, same ethnicity, same expression, same head pose (yaw/pitch/roll). If the face differs from the original photo in any way, the output is INVALID and must be regenerated.
-
-EDIT BOUNDARY: Clothing/hair/headwear edits may touch only pixels OUTSIDE the FACE SAFETY MASK. When placing eyewear (sunglasses/glasses), place the frame OVER the existing face without redrawing nose, cheeks, eyebrows, or surrounding skin.\n`;
+HEAD EDIT BOUNDARY: Hair and headwear edits may touch only hair/headwear pixels outside the FACE SAFETY MASK. When removing original headwear or applying the new hairstyle/hat, blend around the original hairline and skull without crossing into eyes, eyebrows, forehead skin landmarks, ears, or facial features.\n`
+      : '';
 
     // Detailed hair-replacement instructions with hairline landmark binding (ported from outfit-transfer)
     const hairHatBlock = hasHairHat
@@ -294,9 +289,9 @@ Pass: eye_identity_score >= 85 AND all four flags true.`;
       }
     }
 
-    // Only run eye fidelity check + auto re-render when the head region is being modified (hair/hat)
-    // AND the eyes are actually visible in the original (skip when eyewear covers them).
-    const shouldRunEyeCheck = strictEyeLock && hasHairHat && !hasEyewear;
+    // Only run eye fidelity check + auto re-render when the head region is being modified (hair/hat).
+    // For standard outfit changes, skip to save credits/latency.
+    const shouldRunEyeCheck = strictEyeLock && hasHairHat;
     const MAX_RENDERS = shouldRunEyeCheck && autoRetry ? 3 : 1;
 
     let best: { image: string; message: string; score: number } | null = null;
