@@ -3,6 +3,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { removeBackground, hasTransparentBackground } from '@/utils/backgroundRemoval';
 import { getBodyImageFixSuggestions } from '@/utils/validationSuggestions';
 import { getAIHeaders } from '@/hooks/useAISettings';
+import { toast } from 'sonner';
 
 export interface ImageAnalysis {
   isPerson: boolean;
