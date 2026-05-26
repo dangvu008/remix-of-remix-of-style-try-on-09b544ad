@@ -72,7 +72,12 @@ Only respond with the JSON object, nothing else.`;
       }
       if (response.status === 402) {
         return new Response(
-          JSON.stringify({ error: 'Payment required' }),
+          JSON.stringify({
+            error: aiCfg.source === 'lovable'
+              ? 'Hết credits Lovable AI. Vào Profile → Cài đặt AI / API Key để dùng key Gemini/OpenRouter của bạn.'
+              : 'Provider báo 402 (hết hạn mức). Kiểm tra số dư API key của bạn.',
+            code: 'PAYMENT_REQUIRED',
+          }),
           { status: 402, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
         );
       }
