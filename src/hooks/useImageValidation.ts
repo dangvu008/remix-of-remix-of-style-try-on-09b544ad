@@ -78,7 +78,14 @@ export const useImageValidation = () => {
     });
 
     if (error) {
-      throw new Error(error.message || 'Failed to analyze image');
+      const msg = (error as any)?.message || '';
+      if (msg.includes('402') || msg.toLowerCase().includes('payment')) {
+        toast.error('Hết credits AI', {
+          description: 'Vào Profile → Cài đặt AI / API Key để dùng key Gemini/OpenRouter của bạn.',
+          duration: 6000,
+        });
+      }
+      throw new Error(msg || 'Failed to analyze image');
     }
 
     return data as ImageAnalysis;
