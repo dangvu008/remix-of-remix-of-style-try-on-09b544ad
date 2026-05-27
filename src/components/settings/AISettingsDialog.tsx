@@ -217,6 +217,32 @@ export const AISettingsDialog = ({ open, onOpenChange }: Props) => {
             </>
           )}
 
+          <Button
+            variant="secondary"
+            onClick={handleTest}
+            disabled={testing}
+            className="w-full"
+          >
+            {testing ? (
+              <><Loader2 size={16} className="animate-spin" /> Đang kiểm tra...</>
+            ) : (
+              <>Kiểm tra key</>
+            )}
+          </Button>
+
+          {testResult && (
+            <div
+              className={`flex items-start gap-2 text-xs p-2.5 rounded-lg border ${
+                testResult.ok
+                  ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-700 dark:text-emerald-400'
+                  : 'bg-destructive/10 border-destructive/30 text-destructive'
+              }`}
+            >
+              {testResult.ok ? <CheckCircle2 size={14} className="mt-0.5 shrink-0" /> : <XCircle size={14} className="mt-0.5 shrink-0" />}
+              <span className="break-words">{testResult.msg}</span>
+            </div>
+          )}
+
           <div className="flex gap-2 pt-2">
             <Button variant="outline" onClick={handleReset} className="flex-1">
               Khôi phục mặc định
