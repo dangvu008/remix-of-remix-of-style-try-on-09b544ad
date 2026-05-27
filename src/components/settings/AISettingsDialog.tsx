@@ -28,6 +28,7 @@ export const AISettingsDialog = ({ open, onOpenChange }: Props) => {
       setApiKey(settings.apiKey);
       setModel(settings.model || '');
       setShowKey(false);
+      setTestResult(null);
     }
   }, [open, settings]);
 
