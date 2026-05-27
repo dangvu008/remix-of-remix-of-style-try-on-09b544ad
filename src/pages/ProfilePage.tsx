@@ -215,6 +215,7 @@ export const ProfilePage = ({ onNavigateToHistory }: ProfilePageProps) => {
       </section>
 
       <AISettingsDialog open={showAISettings} onOpenChange={setShowAISettings} />
+      <GemTransactionsDialog open={showGemTx} onOpenChange={setShowGemTx} />
     </div>
   );
 };
