@@ -26,6 +26,7 @@ export const ProfilePage = ({ onNavigateToHistory }: ProfilePageProps) => {
   const [historyCount, setHistoryCount] = useState(0);
   const [collectionsCount, setCollectionsCount] = useState(0);
   const [showAISettings, setShowAISettings] = useState(false);
+  const [showGemTx, setShowGemTx] = useState(false);
 
   useEffect(() => {
     if (user) {
