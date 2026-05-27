@@ -6,7 +6,7 @@ import { Label } from '@/components/ui/label';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { useAISettings, type AIProvider } from '@/hooks/useAISettings';
 import { toast } from 'sonner';
-import { Eye, EyeOff, KeyRound } from 'lucide-react';
+import { Eye, EyeOff, KeyRound, Loader2, CheckCircle2, XCircle } from 'lucide-react';
 
 interface Props {
   open: boolean;
@@ -19,6 +19,8 @@ export const AISettingsDialog = ({ open, onOpenChange }: Props) => {
   const [apiKey, setApiKey] = useState(settings.apiKey);
   const [model, setModel] = useState(settings.model || '');
   const [showKey, setShowKey] = useState(false);
+  const [testing, setTesting] = useState(false);
+  const [testResult, setTestResult] = useState<{ ok: boolean; msg: string } | null>(null);
 
   useEffect(() => {
     if (open) {
@@ -26,6 +28,7 @@ export const AISettingsDialog = ({ open, onOpenChange }: Props) => {
       setApiKey(settings.apiKey);
       setModel(settings.model || '');
       setShowKey(false);
+      setTestResult(null);
     }
   }, [open, settings]);
 
@@ -45,6 +48,65 @@ export const AISettingsDialog = ({ open, onOpenChange }: Props) => {
     setApiKey('');
     setModel('');
     toast.success('Đã khôi phục mặc định');
+  };
+
+  const handleTest = async () => {
+    const key = apiKey.trim();
+    if (provider !== 'lovable' && !key) {
+      toast.error('Vui lòng nhập API key trước khi kiểm tra');
+      return;
+    }
+    setTesting(true);
+    setTestResult(null);
+    try {
+      let res: Response;
+      if (provider === 'lovable') {
+        res = await fetch('https://ai.gateway.lovable.dev/v1/models');
+      } else if (provider === 'gemini') {
+        res = await fetch(
+          `https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(key)}`
+        );
+      } else if (provider === 'openai') {
+        res = await fetch('https://api.openai.com/v1/models', {
+          headers: { Authorization: `Bearer ${key}` },
+        });
+      } else {
+        // openrouter
+        res = await fetch('https://openrouter.ai/api/v1/auth/key', {
+          headers: { Authorization: `Bearer ${key}` },
+        });
+      }
+
+      if (res.ok) {
+        let extra = '';
+        try {
+          const data = await res.json();
+          if (provider === 'openrouter' && data?.data?.usage !== undefined) {
+            extra = ` · usage: $${data.data.usage} / limit: ${data.data.limit ?? '∞'}`;
+          } else if (provider === 'gemini' && Array.isArray(data?.models)) {
+            extra = ` · ${data.models.length} models`;
+          } else if (provider === 'openai' && Array.isArray(data?.data)) {
+            extra = ` · ${data.data.length} models`;
+          }
+        } catch {}
+        setTestResult({ ok: true, msg: `Key hoạt động tốt${extra}` });
+      } else {
+        const text = await res.text().catch(() => '');
+        const reason =
+          res.status === 401 || res.status === 403
+            ? 'Key không hợp lệ hoặc không có quyền'
+            : res.status === 429
+            ? 'Đã vượt rate limit'
+            : res.status === 402
+            ? 'Hết credit/quota'
+            : `HTTP ${res.status}`;
+        setTestResult({ ok: false, msg: `${reason}${text ? ` — ${text.slice(0, 120)}` : ''}` });
+      }
+    } catch (e) {
+      setTestResult({ ok: false, msg: `Lỗi mạng: ${(e as Error).message}` });
+    } finally {
+      setTesting(false);
+    }
   };
 
   const keyPlaceholder =
@@ -153,6 +215,32 @@ export const AISettingsDialog = ({ open, onOpenChange }: Props) => {
                 Gems vẫn được trừ như bình thường.
               </p>
             </>
+          )}
+
+          <Button
+            variant="secondary"
+            onClick={handleTest}
+            disabled={testing}
+            className="w-full"
+          >
+            {testing ? (
+              <><Loader2 size={16} className="animate-spin" /> Đang kiểm tra...</>
+            ) : (
+              <>Kiểm tra key</>
+            )}
+          </Button>
+
+          {testResult && (
+            <div
+              className={`flex items-start gap-2 text-xs p-2.5 rounded-lg border ${
+                testResult.ok
+                  ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-700 dark:text-emerald-400'
+                  : 'bg-destructive/10 border-destructive/30 text-destructive'
+              }`}
+            >
+              {testResult.ok ? <CheckCircle2 size={14} className="mt-0.5 shrink-0" /> : <XCircle size={14} className="mt-0.5 shrink-0" />}
+              <span className="break-words">{testResult.msg}</span>
+            </div>
           )}
 
           <div className="flex gap-2 pt-2">
