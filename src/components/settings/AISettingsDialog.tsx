@@ -50,6 +50,65 @@ export const AISettingsDialog = ({ open, onOpenChange }: Props) => {
     toast.success('Đã khôi phục mặc định');
   };
 
+  const handleTest = async () => {
+    const key = apiKey.trim();
+    if (provider !== 'lovable' && !key) {
+      toast.error('Vui lòng nhập API key trước khi kiểm tra');
+      return;
+    }
+    setTesting(true);
+    setTestResult(null);
+    try {
+      let res: Response;
+      if (provider === 'lovable') {
+        res = await fetch('https://ai.gateway.lovable.dev/v1/models');
+      } else if (provider === 'gemini') {
+        res = await fetch(
+          `https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(key)}`
+        );
+      } else if (provider === 'openai') {
+        res = await fetch('https://api.openai.com/v1/models', {
+          headers: { Authorization: `Bearer ${key}` },
+        });
+      } else {
+        // openrouter
+        res = await fetch('https://openrouter.ai/api/v1/auth/key', {
+          headers: { Authorization: `Bearer ${key}` },
+        });
+      }
+
+      if (res.ok) {
+        let extra = '';
+        try {
+          const data = await res.json();
+          if (provider === 'openrouter' && data?.data?.usage !== undefined) {
+            extra = ` · usage: $${data.data.usage} / limit: ${data.data.limit ?? '∞'}`;
+          } else if (provider === 'gemini' && Array.isArray(data?.models)) {
+            extra = ` · ${data.models.length} models`;
+          } else if (provider === 'openai' && Array.isArray(data?.data)) {
+            extra = ` · ${data.data.length} models`;
+          }
+        } catch {}
+        setTestResult({ ok: true, msg: `Key hoạt động tốt${extra}` });
+      } else {
+        const text = await res.text().catch(() => '');
+        const reason =
+          res.status === 401 || res.status === 403
+            ? 'Key không hợp lệ hoặc không có quyền'
+            : res.status === 429
+            ? 'Đã vượt rate limit'
+            : res.status === 402
+            ? 'Hết credit/quota'
+            : `HTTP ${res.status}`;
+        setTestResult({ ok: false, msg: `${reason}${text ? ` — ${text.slice(0, 120)}` : ''}` });
+      }
+    } catch (e) {
+      setTestResult({ ok: false, msg: `Lỗi mạng: ${(e as Error).message}` });
+    } finally {
+      setTesting(false);
+    }
+  };
+
   const keyPlaceholder =
     provider === 'gemini' ? 'AIza...' :
     provider === 'openai' ? 'sk-...' :
