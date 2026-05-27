@@ -1,4 +1,4 @@
-import { User, Settings, Camera, ShoppingBag, History, HelpCircle, LogOut, ChevronRight, KeyRound } from 'lucide-react';
+import { User, Settings, Camera, ShoppingBag, History, HelpCircle, LogOut, ChevronRight, KeyRound, Gem } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { toast } from 'sonner';
 import { useAuth } from '@/contexts/AuthContext';
