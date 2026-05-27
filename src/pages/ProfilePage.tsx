@@ -1,4 +1,4 @@
-import { User, Settings, Camera, ShoppingBag, History, HelpCircle, LogOut, ChevronRight, KeyRound } from 'lucide-react';
+import { User, Settings, Camera, ShoppingBag, History, HelpCircle, LogOut, ChevronRight, KeyRound, Gem } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { toast } from 'sonner';
 import { useAuth } from '@/contexts/AuthContext';
@@ -7,6 +7,7 @@ import { useNavigate } from 'react-router-dom';
 import { useEffect, useState } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { AISettingsDialog } from '@/components/settings/AISettingsDialog';
+import { GemTransactionsDialog } from '@/components/gems/GemTransactionsDialog';
 
 interface Profile {
   display_name: string | null;
@@ -25,6 +26,7 @@ export const ProfilePage = ({ onNavigateToHistory }: ProfilePageProps) => {
   const [historyCount, setHistoryCount] = useState(0);
   const [collectionsCount, setCollectionsCount] = useState(0);
   const [showAISettings, setShowAISettings] = useState(false);
+  const [showGemTx, setShowGemTx] = useState(false);
 
   useEffect(() => {
     if (user) {
@@ -60,6 +62,7 @@ export const ProfilePage = ({ onNavigateToHistory }: ProfilePageProps) => {
 
   const menuItems = [
     { icon: History, label: t('profile_try_on_history'), key: 'history', badge: historyCount > 0 ? historyCount.toString() : undefined },
+    { icon: Gem, label: 'Lịch sử Gem', key: 'gem-history' },
     { icon: KeyRound, label: 'Cài đặt AI / API Key', key: 'ai-settings' },
     { icon: ShoppingBag, label: t('profile_my_orders'), key: 'orders' },
     { icon: Settings, label: t('profile_settings'), key: 'settings' },
@@ -71,6 +74,8 @@ export const ProfilePage = ({ onNavigateToHistory }: ProfilePageProps) => {
       onNavigateToHistory();
     } else if (key === 'ai-settings') {
       setShowAISettings(true);
+    } else if (key === 'gem-history') {
+      setShowGemTx(true);
     } else {
       toast.info(`${t('profile_developing')} ${menuItems.find(m => m.key === key)?.label}`);
     }
@@ -210,6 +215,7 @@ export const ProfilePage = ({ onNavigateToHistory }: ProfilePageProps) => {
       </section>
 
       <AISettingsDialog open={showAISettings} onOpenChange={setShowAISettings} />
+      <GemTransactionsDialog open={showGemTx} onOpenChange={setShowGemTx} />
     </div>
   );
 };
