@@ -7,6 +7,7 @@ import { useNavigate } from 'react-router-dom';
 import { useEffect, useState } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { AISettingsDialog } from '@/components/settings/AISettingsDialog';
+import { GemTransactionsDialog } from '@/components/gems/GemTransactionsDialog';
 
 interface Profile {
   display_name: string | null;
