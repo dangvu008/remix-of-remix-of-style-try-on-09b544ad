@@ -62,6 +62,7 @@ export const ProfilePage = ({ onNavigateToHistory }: ProfilePageProps) => {
 
   const menuItems = [
     { icon: History, label: t('profile_try_on_history'), key: 'history', badge: historyCount > 0 ? historyCount.toString() : undefined },
+    { icon: Gem, label: 'Lịch sử Gem', key: 'gem-history' },
     { icon: KeyRound, label: 'Cài đặt AI / API Key', key: 'ai-settings' },
     { icon: ShoppingBag, label: t('profile_my_orders'), key: 'orders' },
     { icon: Settings, label: t('profile_settings'), key: 'settings' },
@@ -73,6 +74,8 @@ export const ProfilePage = ({ onNavigateToHistory }: ProfilePageProps) => {
       onNavigateToHistory();
     } else if (key === 'ai-settings') {
       setShowAISettings(true);
+    } else if (key === 'gem-history') {
+      setShowGemTx(true);
     } else {
       toast.info(`${t('profile_developing')} ${menuItems.find(m => m.key === key)?.label}`);
     }
