@@ -52,16 +52,15 @@ export function getAIConfig(req: Request, opts: AIConfigOptions = {}): AIConfig 
     };
   }
 
-  if (userKey && provider === 'openrouter' && kind === 'text') {
-    // OpenRouter is OpenAI-compatible for chat/text.
-    // Image generation via OpenRouter (e.g. gemini-2.5-flash-image-preview) is unreliable —
-    // many accounts get "No endpoints found" 404s — so we fall through to the Lovable
-    // gateway for image kind below.
+  if (userKey && provider === 'openrouter') {
+    // OpenRouter is OpenAI-compatible for both chat/text and multimodal image generation
+    // via models like google/gemini-2.5-flash-image-preview.
     const defaultORText = 'google/gemini-2.5-flash';
+    const defaultORImage = 'google/gemini-2.5-flash-image-preview';
     return {
       endpoint: 'https://openrouter.ai/api/v1/chat/completions',
       apiKey: userKey,
-      model: userModel || defaultORText,
+      model: userModel || (kind === 'image' ? defaultORImage : defaultORText),
       source: 'user-openrouter',
       extraHeaders: {
         'HTTP-Referer': 'https://lovable.dev',
@@ -70,7 +69,16 @@ export function getAIConfig(req: Request, opts: AIConfigOptions = {}): AIConfig 
     };
   }
 
-  // Fallback to Lovable AI gateway.
+  // If user supplied a key but the provider/kind combo is not supported,
+  // do NOT silently fall back to Lovable — surface a clear error instead.
+  if (userKey && provider) {
+    throw new Error(
+      `Provider "${provider}" không hỗ trợ tác vụ ${kind === 'image' ? 'tạo ảnh' : 'phân tích'} qua key của bạn. ` +
+      `Hãy dùng key Gemini hoặc OpenRouter trong Cài đặt AI, hoặc tắt key đó để dùng Lovable AI mặc định.`
+    );
+  }
+
+  // Fallback to Lovable AI gateway (only when user has NOT supplied a key).
   const LOVABLE_API_KEY = Deno.env.get('LOVABLE_API_KEY');
   if (!LOVABLE_API_KEY) {
     throw new Error('LOVABLE_API_KEY is not configured');
