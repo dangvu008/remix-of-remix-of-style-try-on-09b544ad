@@ -52,15 +52,16 @@ export function getAIConfig(req: Request, opts: AIConfigOptions = {}): AIConfig 
     };
   }
 
-  if (userKey && provider === 'openrouter') {
-    // OpenRouter is OpenAI-compatible and supports both text and image models
-    // (including google/gemini-2.5-flash-image-preview for image generation).
+  if (userKey && provider === 'openrouter' && kind === 'text') {
+    // OpenRouter is OpenAI-compatible for chat/text.
+    // Image generation via OpenRouter (e.g. gemini-2.5-flash-image-preview) is unreliable —
+    // many accounts get "No endpoints found" 404s — so we fall through to the Lovable
+    // gateway for image kind below.
     const defaultORText = 'google/gemini-2.5-flash';
-    const defaultORImage = 'google/gemini-2.5-flash-image-preview';
     return {
       endpoint: 'https://openrouter.ai/api/v1/chat/completions',
       apiKey: userKey,
-      model: userModel || (kind === 'image' ? defaultORImage : defaultORText),
+      model: userModel || defaultORText,
       source: 'user-openrouter',
       extraHeaders: {
         'HTTP-Referer': 'https://lovable.dev',
