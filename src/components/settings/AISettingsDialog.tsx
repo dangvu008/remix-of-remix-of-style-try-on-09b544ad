@@ -114,24 +114,16 @@ const ProfileEditor = ({
 
       {profile.provider !== 'lovable' && (
         <>
-          <div className="grid grid-cols-2 gap-2">
-            <select
-              value={profile.provider}
-              onChange={(e) => onChange({ ...profile, provider: e.target.value as AIProvider })}
-              className="h-8 rounded-md border border-input bg-background px-2 text-xs"
-            >
-              <option value="gemini">Gemini</option>
-              <option value="openrouter">OpenRouter</option>
-              <option value="openai">OpenAI</option>
-              <option value="replicate">Replicate</option>
-            </select>
-            <Input
-              value={profile.model || ''}
-              onChange={(e) => onChange({ ...profile, model: e.target.value })}
-              placeholder="Model (tuỳ chọn)"
-              className="h-8 text-xs"
-            />
-          </div>
+          <select
+            value={profile.provider}
+            onChange={(e) => onChange({ ...profile, provider: e.target.value as AIProvider, model: '' })}
+            className="h-8 w-full rounded-md border border-input bg-background px-2 text-xs"
+          >
+            <option value="gemini">Gemini</option>
+            <option value="openrouter">OpenRouter</option>
+            <option value="openai">OpenAI</option>
+            <option value="replicate">Replicate</option>
+          </select>
           <div className="relative">
             <Input
               type={showKey ? 'text' : 'password'}
@@ -148,8 +140,12 @@ const ProfileEditor = ({
               {showKey ? <EyeOff size={14} /> : <Eye size={14} />}
             </button>
           </div>
+          <p className="text-[11px] text-muted-foreground">
+            Hệ thống tự chọn model phù hợp theo từng tác vụ (phân tích / tạo ảnh) để tối ưu chi phí.
+          </p>
         </>
       )}
+
 
       {profile.provider === 'lovable' && (
         <p className="text-xs text-muted-foreground">Dùng credits hệ thống, không cần key.</p>
