@@ -215,16 +215,47 @@ OUTPUT: Generate ONE photorealistic image showing the person WEARING all specifi
         const errorText = await response.text();
         console.error('AI Gateway error:', response.status, errorText);
 
+        const srcLabel =
+          aiCfg.source === 'lovable' ? 'Lovable AI (credits hệ thống)'
+          : aiCfg.source === 'user-gemini' ? 'API key Gemini của bạn'
+          : aiCfg.source === 'user-openai' ? 'API key OpenAI của bạn'
+          : aiCfg.source === 'user-openrouter' ? 'API key OpenRouter của bạn'
+          : aiCfg.source;
+
+        // Trích nguyên nhân ngắn gọn từ errorText (nếu là JSON, lấy message)
+        let detail = errorText.slice(0, 200);
+        try {
+          const j = JSON.parse(errorText);
+          detail = j?.error?.message || j?.message || j?.error || detail;
+          if (typeof detail !== 'string') detail = JSON.stringify(detail).slice(0, 200);
+        } catch {}
+
         // Surface these to the client as JSON (avoid non-2xx so the client can read the message)
         if (response.status === 429) {
           return new Response(
-            JSON.stringify({ success: false, code: 429, error: 'Quá nhiều yêu cầu, vui lòng thử lại sau.' }),
+            JSON.stringify({ success: false, code: 429, source: aiCfg.source, model: aiCfg.model,
+              error: `Quá nhiều yêu cầu tới ${srcLabel}. Vui lòng thử lại sau hoặc đổi sang key khác trong Cài đặt AI.` }),
             { status: 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
           );
         }
         if (response.status === 402) {
           return new Response(
-            JSON.stringify({ success: false, code: 402, error: 'Hết hạn mức sử dụng AI, vui lòng nạp thêm credits.' }),
+            JSON.stringify({ success: false, code: 402, source: aiCfg.source, model: aiCfg.model,
+              error: `Hết hạn mức / credit trên ${srcLabel}. ${aiCfg.source === 'lovable' ? 'Vào Cài đặt AI để thêm API key Gemini/OpenRouter của bạn.' : 'Kiểm tra số dư / hạn mức của API key này.'}` }),
+            { status: 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+          );
+        }
+        if (response.status === 401 || response.status === 403) {
+          return new Response(
+            JSON.stringify({ success: false, code: response.status, source: aiCfg.source, model: aiCfg.model,
+              error: `${srcLabel} bị từ chối (HTTP ${response.status}): API key sai/hết hạn hoặc không có quyền dùng model ${aiCfg.model}. Chi tiết: ${detail}` }),
+            { status: 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+          );
+        }
+        if (response.status === 404) {
+          return new Response(
+            JSON.stringify({ success: false, code: 404, source: aiCfg.source, model: aiCfg.model,
+              error: `${srcLabel} không tìm thấy model ${aiCfg.model} (HTTP 404). Chi tiết: ${detail}` }),
             { status: 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
           );
         }
@@ -236,10 +267,12 @@ OUTPUT: Generate ONE photorealistic image showing the person WEARING all specifi
         }
 
         return new Response(
-          JSON.stringify({ success: false, error: `AI Gateway error: ${response.status}` }),
+          JSON.stringify({ success: false, source: aiCfg.source, model: aiCfg.model,
+            error: `Lỗi từ ${srcLabel} (HTTP ${response.status}): ${detail}` }),
           { status: 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
         );
       }
+
 
       // Safely parse response body
       const responseText = await response.text();
