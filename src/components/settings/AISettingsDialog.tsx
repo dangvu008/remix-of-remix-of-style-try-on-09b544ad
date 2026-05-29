@@ -26,6 +26,14 @@ const newId = () => `p-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
 async function testProfile(p: AIProfile): Promise<{ ok: boolean; msg: string }> {
   const key = p.apiKey.trim();
   if (p.provider !== 'lovable' && !key) return { ok: false, msg: 'Thiếu API key' };
+
+  // Replicate chặn CORS từ trình duyệt → chỉ kiểm tra định dạng key
+  if (p.provider === 'replicate') {
+    return /^r8_[A-Za-z0-9]{20,}$/.test(key)
+      ? { ok: true, msg: 'Định dạng hợp lệ (Replicate không cho test CORS)' }
+      : { ok: false, msg: 'Key Replicate phải bắt đầu bằng r8_' };
+  }
+
   try {
     let res: Response;
     if (p.provider === 'lovable') {
@@ -34,8 +42,6 @@ async function testProfile(p: AIProfile): Promise<{ ok: boolean; msg: string }> 
       res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(key)}`);
     } else if (p.provider === 'openai') {
       res = await fetch('https://api.openai.com/v1/models', { headers: { Authorization: `Bearer ${key}` } });
-    } else if (p.provider === 'replicate') {
-      res = await fetch('https://api.replicate.com/v1/account', { headers: { Authorization: `Bearer ${key}` } });
     } else {
       res = await fetch('https://openrouter.ai/api/v1/auth/key', { headers: { Authorization: `Bearer ${key}` } });
     }
