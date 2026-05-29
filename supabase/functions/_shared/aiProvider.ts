@@ -24,7 +24,11 @@ export function getAIConfig(req: Request, opts: AIConfigOptions = {}): AIConfig 
   const kind: AIKind = opts.kind ?? 'text';
   const provider = (req.headers.get('x-user-ai-provider') || '').toLowerCase();
   const userKey = req.headers.get('x-user-ai-key') || '';
-  const userModel = (req.headers.get('x-user-ai-model') || '').trim();
+  const rawUserModel = (req.headers.get('x-user-ai-model') || '').trim();
+  // The user-saved model is generally an image-generation model (e.g. gemini-*-image-preview).
+  // Don't apply it to text analysis calls — it has no text/chat endpoint and returns 404.
+  const modelIsImage = /image/i.test(rawUserModel);
+  const userModel = (kind === 'image' || !modelIsImage) ? rawUserModel : '';
 
   const defaultText = opts.textModel || 'google/gemini-2.5-flash-lite';
   const defaultImage = opts.imageModel || 'google/gemini-3.1-flash-image-preview';
