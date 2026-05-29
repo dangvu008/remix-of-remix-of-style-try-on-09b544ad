@@ -106,13 +106,14 @@ function write(s: AISettingsV2) {
 
 function profileToHeaders(p: AIProfile | undefined): Record<string, string> {
   if (!p || p.provider === 'lovable' || !p.apiKey.trim()) return {};
-  const h: Record<string, string> = {
+  // Model is intentionally omitted: backend auto-selects the cheapest suitable
+  // model per task kind (text analysis vs image generation).
+  return {
     'x-user-ai-provider': p.provider,
     'x-user-ai-key': p.apiKey.trim(),
   };
-  if (p.model && p.model.trim()) h['x-user-ai-model'] = p.model.trim();
-  return h;
 }
+
 
 /**
  * Returns headers for the next AI call. If rotation is enabled and there are
