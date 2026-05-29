@@ -99,16 +99,18 @@ export const useAITryOn = () => {
       if (error) {
         console.error('Function error:', error);
         updateProgress('error', 0, 'Lỗi kết nối');
-        toast.error(error.message || 'Không thể xử lý hình ảnh');
+        toast.error(error.message || 'Không thể xử lý hình ảnh', { duration: 8000 });
         return null;
       }
 
-      if (data.error) {
-        console.error('API error:', data.error);
+      if (data?.error) {
+        console.error('API error:', data.error, 'source:', data.source, 'model:', data.model);
+        const label = data.source ? ` [${data.source}${data.model ? ' · ' + data.model : ''}]` : '';
         updateProgress('error', 0, data.error);
-        toast.error(data.error);
+        toast.error(data.error + label, { duration: 10000 });
         return { success: false, error: data.error };
       }
+
 
       updateProgress('complete', 100, 'Hoàn thành!');
 
