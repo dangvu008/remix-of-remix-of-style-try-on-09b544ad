@@ -88,7 +88,8 @@ const ProfileEditor = ({
   const keyPh =
     profile.provider === 'gemini' ? 'AIza...' :
     profile.provider === 'openai' ? 'sk-...' :
-    profile.provider === 'openrouter' ? 'sk-or-...' : '';
+    profile.provider === 'openrouter' ? 'sk-or-...' :
+    profile.provider === 'replicate' ? 'r8_...' : '';
 
   return (
     <div className={`rounded-lg border p-3 space-y-2 ${isActive ? 'border-primary bg-primary/5' : 'border-border'}`}>
