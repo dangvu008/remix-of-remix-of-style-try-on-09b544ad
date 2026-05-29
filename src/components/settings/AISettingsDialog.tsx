@@ -18,6 +18,7 @@ const PROVIDER_LABEL: Record<AIProvider, string> = {
   gemini: 'Google Gemini',
   openai: 'OpenAI',
   openrouter: 'OpenRouter',
+  replicate: 'Replicate',
 };
 
 const newId = () => `p-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
