@@ -18,6 +18,7 @@ const PROVIDER_LABEL: Record<AIProvider, string> = {
   gemini: 'Google Gemini',
   openai: 'OpenAI',
   openrouter: 'OpenRouter',
+  replicate: 'Replicate',
 };
 
 const newId = () => `p-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
@@ -33,6 +34,8 @@ async function testProfile(p: AIProfile): Promise<{ ok: boolean; msg: string }> 
       res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(key)}`);
     } else if (p.provider === 'openai') {
       res = await fetch('https://api.openai.com/v1/models', { headers: { Authorization: `Bearer ${key}` } });
+    } else if (p.provider === 'replicate') {
+      res = await fetch('https://api.replicate.com/v1/account', { headers: { Authorization: `Bearer ${key}` } });
     } else {
       res = await fetch('https://openrouter.ai/api/v1/auth/key', { headers: { Authorization: `Bearer ${key}` } });
     }
@@ -85,7 +88,8 @@ const ProfileEditor = ({
   const keyPh =
     profile.provider === 'gemini' ? 'AIza...' :
     profile.provider === 'openai' ? 'sk-...' :
-    profile.provider === 'openrouter' ? 'sk-or-...' : '';
+    profile.provider === 'openrouter' ? 'sk-or-...' :
+    profile.provider === 'replicate' ? 'r8_...' : '';
 
   return (
     <div className={`rounded-lg border p-3 space-y-2 ${isActive ? 'border-primary bg-primary/5' : 'border-border'}`}>
@@ -119,6 +123,7 @@ const ProfileEditor = ({
               <option value="gemini">Gemini</option>
               <option value="openrouter">OpenRouter</option>
               <option value="openai">OpenAI</option>
+              <option value="replicate">Replicate</option>
             </select>
             <Input
               value={profile.model || ''}

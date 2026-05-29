@@ -1,6 +1,6 @@
 import { useEffect, useState, useCallback } from 'react';
 
-export type AIProvider = 'lovable' | 'gemini' | 'openai' | 'openrouter';
+export type AIProvider = 'lovable' | 'gemini' | 'openai' | 'openrouter' | 'replicate';
 
 export interface AIProfile {
   id: string;
