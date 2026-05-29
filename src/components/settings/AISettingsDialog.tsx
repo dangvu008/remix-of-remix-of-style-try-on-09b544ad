@@ -123,6 +123,7 @@ const ProfileEditor = ({
               <option value="gemini">Gemini</option>
               <option value="openrouter">OpenRouter</option>
               <option value="openai">OpenAI</option>
+              <option value="replicate">Replicate</option>
             </select>
             <Input
               value={profile.model || ''}
