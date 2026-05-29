@@ -34,6 +34,8 @@ async function testProfile(p: AIProfile): Promise<{ ok: boolean; msg: string }> 
       res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(key)}`);
     } else if (p.provider === 'openai') {
       res = await fetch('https://api.openai.com/v1/models', { headers: { Authorization: `Bearer ${key}` } });
+    } else if (p.provider === 'replicate') {
+      res = await fetch('https://api.replicate.com/v1/account', { headers: { Authorization: `Bearer ${key}` } });
     } else {
       res = await fetch('https://openrouter.ai/api/v1/auth/key', { headers: { Authorization: `Bearer ${key}` } });
     }
