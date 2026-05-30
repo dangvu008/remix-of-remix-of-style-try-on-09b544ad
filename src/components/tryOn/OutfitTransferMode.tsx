@@ -56,6 +56,7 @@ export const OutfitTransferMode = () => {
   const [showBuyGems, setShowBuyGems] = useState(false);
   const [includeHairstyle, setIncludeHairstyle] = useState(false);
   const [includeHat, setIncludeHat] = useState(false);
+  const [hatOnly, setHatOnly] = useState(false);
   const [eyeLockStrict, setEyeLockStrict] = useState(true);
   const [autoRetryOnEyeFail, setAutoRetryOnEyeFail] = useState(true);
 
@@ -283,7 +284,7 @@ export const OutfitTransferMode = () => {
       compressImageForAI(modelImage, 1024, 1024, 0.85),
     ]);
 
-    const result = await processOutfitTransfer(compressedBody, compressedModel, { includeHairstyle, includeHat, eyeLockStrict, autoRetryOnEyeFail });
+    const result = await processOutfitTransfer(compressedBody, compressedModel, { includeHairstyle, includeHat: hatOnly ? true : includeHat, hatOnly, eyeLockStrict, autoRetryOnEyeFail });
 
     if (result?.success && result.generatedImage) {
       setResultImage(result.generatedImage);
@@ -600,12 +601,21 @@ export const OutfitTransferMode = () => {
           <input
             type="checkbox"
             checked={includeHat}
-            onChange={(e) => setIncludeHat(e.target.checked)}
+            onChange={(e) => { setIncludeHat(e.target.checked); if (!e.target.checked) setHatOnly(false); }}
             className="w-4 h-4 rounded border-border accent-primary"
           />
           <span>Sao chép mũ/nón của người mẫu (nếu có)</span>
         </label>
-        {(includeHairstyle || !includeHat) && (
+        <label className="flex items-center gap-2 cursor-pointer text-sm text-foreground pl-6">
+          <input
+            type="checkbox"
+            checked={hatOnly}
+            onChange={(e) => { setHatOnly(e.target.checked); if (e.target.checked) { setIncludeHat(true); setIncludeHairstyle(false); } }}
+            className="w-4 h-4 rounded border-border accent-primary"
+          />
+          <span>Chỉ thay mỗi mũ (giữ nguyên quần áo, tóc, mặt)</span>
+        </label>
+        {(includeHairstyle || !includeHat) && !hatOnly && (
           <>
             <label className="flex items-center gap-2 cursor-pointer text-sm text-foreground pt-1 border-t border-border/50 mt-2">
               <input
@@ -630,7 +640,7 @@ export const OutfitTransferMode = () => {
           </>
         )}
         <p className="text-[11px] text-muted-foreground">
-          Mặc định AI giữ nguyên tóc và bỏ mũ. Bật khóa mắt để tránh mắt bị biến đổi khi gỡ mũ/đổi tóc; tắt tự động render lại nếu muốn tiết kiệm thời gian và chấp nhận kết quả lần đầu.
+          Mặc định AI giữ nguyên tóc và bỏ mũ. Bật "Chỉ thay mỗi mũ" nếu bạn chỉ muốn lấy mũ của người mẫu mà giữ nguyên trang phục hiện tại.
         </p>
       </div>
 
@@ -678,7 +688,7 @@ function useOutfitTransferAI() {
   const processOutfitTransfer = async (
     bodyImage: string,
     modelImage: string,
-    options?: { includeHairstyle?: boolean; includeHat?: boolean; eyeLockStrict?: boolean; autoRetryOnEyeFail?: boolean }
+    options?: { includeHairstyle?: boolean; includeHat?: boolean; hatOnly?: boolean; eyeLockStrict?: boolean; autoRetryOnEyeFail?: boolean }
   ) => {
     setIsTransferring(true);
     updateProgress('uploading', 10, 'Đang gửi dữ liệu...');
@@ -690,7 +700,7 @@ function useOutfitTransferAI() {
         // Progress simulation handled by parent
       }, 800);
 
-      updateProgress('generating', 50, 'Đang chuyển outfit...');
+      updateProgress('generating', 50, options?.hatOnly ? 'Đang chuyển mũ...' : 'Đang chuyển outfit...');
 
       const { supabase } = await import('@/integrations/supabase/client');
       const { data, error } = await supabase.functions.invoke('outfit-transfer', {
@@ -699,6 +709,7 @@ function useOutfitTransferAI() {
           modelImage,
           includeHairstyle: !!options?.includeHairstyle,
           includeHat: !!options?.includeHat,
+          hatOnly: !!options?.hatOnly,
           eyeLockStrict: options?.eyeLockStrict !== false,
           autoRetryOnEyeFail: options?.autoRetryOnEyeFail !== false,
         },
