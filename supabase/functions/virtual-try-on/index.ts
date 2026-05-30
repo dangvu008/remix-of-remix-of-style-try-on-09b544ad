@@ -114,7 +114,12 @@ HEAD EDIT BOUNDARY: Hair and headwear edits may touch only hair/headwear pixels 
       : `Keep the EXACT same hair from the original photo (no hairstyle changes).`;
 
     // Use Lovable AI Gateway with improved prompt for accuracy
-    const basePrompt = `VIRTUAL CLOTHING TRY-ON - STRICT ACCURACY REQUIRED${faceSafetyBlock}
+    const hairChangeBanner = hasHairHat
+      ? `\n\n🔴 MANDATORY HAIR TRANSFORMATION 🔴
+This request INCLUDES a HAIR/HEADWEAR change. You MUST visibly modify the person's hair or add the headwear shown in the HAIR reference image. The output is INVALID if the hair in the final image looks identical to the ORIGINAL photo's hair. Replacing the hair is REQUIRED — not optional. Apply the hair/headwear reference exactly as described in the HAIR/HEADWEAR MODE block below.\n`
+      : '';
+
+    const basePrompt = `VIRTUAL CLOTHING TRY-ON - STRICT ACCURACY REQUIRED${faceSafetyBlock}${hairChangeBanner}
 
 YOU MUST FOLLOW THESE RULES EXACTLY:
 
