@@ -688,7 +688,7 @@ function useOutfitTransferAI() {
   const processOutfitTransfer = async (
     bodyImage: string,
     modelImage: string,
-    options?: { includeHairstyle?: boolean; includeHat?: boolean; eyeLockStrict?: boolean; autoRetryOnEyeFail?: boolean }
+    options?: { includeHairstyle?: boolean; includeHat?: boolean; hatOnly?: boolean; eyeLockStrict?: boolean; autoRetryOnEyeFail?: boolean }
   ) => {
     setIsTransferring(true);
     updateProgress('uploading', 10, 'Đang gửi dữ liệu...');
@@ -700,7 +700,7 @@ function useOutfitTransferAI() {
         // Progress simulation handled by parent
       }, 800);
 
-      updateProgress('generating', 50, 'Đang chuyển outfit...');
+      updateProgress('generating', 50, options?.hatOnly ? 'Đang chuyển mũ...' : 'Đang chuyển outfit...');
 
       const { supabase } = await import('@/integrations/supabase/client');
       const { data, error } = await supabase.functions.invoke('outfit-transfer', {
@@ -709,6 +709,7 @@ function useOutfitTransferAI() {
           modelImage,
           includeHairstyle: !!options?.includeHairstyle,
           includeHat: !!options?.includeHat,
+          hatOnly: !!options?.hatOnly,
           eyeLockStrict: options?.eyeLockStrict !== false,
           autoRetryOnEyeFail: options?.autoRetryOnEyeFail !== false,
         },
