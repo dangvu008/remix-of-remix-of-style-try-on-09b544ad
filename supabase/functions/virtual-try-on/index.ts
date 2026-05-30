@@ -171,9 +171,17 @@ OUTPUT: Generate ONE photorealistic image showing the person WEARING all specifi
       { type: "text", text: "=== CLOTHING ITEMS (apply these to the person) ===" },
     ];
 
+    // Place hair/hat items FIRST so the model treats hair transformation as the primary edit
+    const sortedItems = [...items].sort((a, b) => {
+      const aHair = (a.category || '').toLowerCase() === 'hair_hat' ? 0 : 1;
+      const bHair = (b.category || '').toLowerCase() === 'hair_hat' ? 0 : 1;
+      return aHair - bHair;
+    });
+
     // Add clothing items with more specific instructions
-    items.forEach((item, idx) => {
+    sortedItems.forEach((item, idx) => {
       const itemType = item.name.toLowerCase();
+      const isHairHat = (item.category || '').toLowerCase() === 'hair_hat';
       let placement = "wear on body";
       if (itemType.includes('giày') || itemType.includes('shoe') || itemType.includes('sneaker') || itemType.includes('boot')) {
         placement = "MUST BE WORN ON THE FEET - not beside or floating";
@@ -182,10 +190,11 @@ OUTPUT: Generate ONE photorealistic image showing the person WEARING all specifi
       } else if (itemType.includes('quần') || itemType.includes('pant') || itemType.includes('short') || itemType.includes('jean')) {
         placement = "replace current bottom clothing";
       }
-      if ((item.category || '').toLowerCase() === 'hair_hat') {
+      if (isHairHat) {
         placement = "MUST BE WORN ON THE HEAD WITHOUT ALTERING THE FACE — if it is a hat/cap/beanie, place naturally on head; if it is a hairstyle/wig reference, REPLACE ONLY the hair strands (length, shape, color, texture) and keep the face, facial features, skin tone, and facial proportions 100% IDENTICAL to the original photo. DO NOT redraw the face.";
       }
-      contentArray.push({ type: "text", text: `ITEM ${idx + 1}: "${item.name}" - ${placement}. Use EXACT color from this image:` });
+      const itemLabel = isHairHat ? `HAIR/HEADWEAR ITEM ${idx + 1} (MUST CHANGE HAIR)` : `ITEM ${idx + 1}`;
+      contentArray.push({ type: "text", text: `${itemLabel}: "${item.name}" - ${placement}. Use EXACT color from this image:` });
       contentArray.push({ type: "image_url", image_url: { url: item.imageUrl } });
     });
 
