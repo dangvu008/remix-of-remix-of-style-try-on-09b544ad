@@ -54,9 +54,10 @@ export function getAIConfig(req: Request, opts: AIConfigOptions = {}): AIConfig 
 
   if (userKey && provider === 'openrouter') {
     // OpenRouter is OpenAI-compatible for both chat/text and multimodal image generation
-    // via models like google/gemini-2.5-flash-image-preview.
+    // via models like google/gemini-2.5-flash-image. Note: OpenRouter does NOT expose
+    // the older `google/gemini-2.5-flash-image-preview` id, which returns 404.
     const defaultORText = 'google/gemini-2.5-flash';
-    const defaultORImage = 'google/gemini-2.5-flash-image-preview';
+    const defaultORImage = 'google/gemini-2.5-flash-image';
     return {
       endpoint: 'https://openrouter.ai/api/v1/chat/completions',
       apiKey: userKey,
