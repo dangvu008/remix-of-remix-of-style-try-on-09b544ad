@@ -601,12 +601,21 @@ export const OutfitTransferMode = () => {
           <input
             type="checkbox"
             checked={includeHat}
-            onChange={(e) => setIncludeHat(e.target.checked)}
+            onChange={(e) => { setIncludeHat(e.target.checked); if (!e.target.checked) setHatOnly(false); }}
             className="w-4 h-4 rounded border-border accent-primary"
           />
           <span>Sao chép mũ/nón của người mẫu (nếu có)</span>
         </label>
-        {(includeHairstyle || !includeHat) && (
+        <label className="flex items-center gap-2 cursor-pointer text-sm text-foreground pl-6">
+          <input
+            type="checkbox"
+            checked={hatOnly}
+            onChange={(e) => { setHatOnly(e.target.checked); if (e.target.checked) { setIncludeHat(true); setIncludeHairstyle(false); } }}
+            className="w-4 h-4 rounded border-border accent-primary"
+          />
+          <span>Chỉ thay mỗi mũ (giữ nguyên quần áo, tóc, mặt)</span>
+        </label>
+        {(includeHairstyle || !includeHat) && !hatOnly && (
           <>
             <label className="flex items-center gap-2 cursor-pointer text-sm text-foreground pt-1 border-t border-border/50 mt-2">
               <input
@@ -631,7 +640,7 @@ export const OutfitTransferMode = () => {
           </>
         )}
         <p className="text-[11px] text-muted-foreground">
-          Mặc định AI giữ nguyên tóc và bỏ mũ. Bật khóa mắt để tránh mắt bị biến đổi khi gỡ mũ/đổi tóc; tắt tự động render lại nếu muốn tiết kiệm thời gian và chấp nhận kết quả lần đầu.
+          Mặc định AI giữ nguyên tóc và bỏ mũ. Bật "Chỉ thay mỗi mũ" nếu bạn chỉ muốn lấy mũ của người mẫu mà giữ nguyên trang phục hiện tại.
         </p>
       </div>
 
