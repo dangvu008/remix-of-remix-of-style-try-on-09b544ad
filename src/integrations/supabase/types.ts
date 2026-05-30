@@ -345,6 +345,7 @@ export type Database = {
           id: string
           is_favorite: boolean
           result_image_url: string
+          source_outfit_id: string | null
           user_id: string
         }
         Insert: {
@@ -354,6 +355,7 @@ export type Database = {
           id?: string
           is_favorite?: boolean
           result_image_url: string
+          source_outfit_id?: string | null
           user_id: string
         }
         Update: {
@@ -363,6 +365,7 @@ export type Database = {
           id?: string
           is_favorite?: boolean
           result_image_url?: string
+          source_outfit_id?: string | null
           user_id?: string
         }
         Relationships: []
