@@ -116,7 +116,19 @@ serve(async (req) => {
         : `\n\n!!! FACE PRESERVATION (RELAXED EYE LOCK) !!!\nKeep the TARGET PERSON's facial identity intact (same eyes shape/color, brows, nose, mouth, jaw, ears, skin tone, freckles). Minor re-rendering of eye pixels for lighting/anti-aliasing is acceptable, but do NOT change identity, eye size/spacing, gaze direction, or iris color. Hair and headwear edits should still avoid crossing into facial features beyond what natural lighting requires.\n`)
       : '';
 
-    const prompt = `OUTFIT TRANSFER - TWO-PHASE PROCESS${headRule}${faceSafetyRule}
+    const prompt = `!!! PRIMARY TASK: OUTFIT REPLACEMENT IS MANDATORY !!!
+You MUST replace the TARGET PERSON's CURRENT clothing with the MODEL's clothing. The output image MUST visibly differ from the TARGET photo in the clothing region. Returning the TARGET image unchanged (or with the TARGET's original outfit still visible) is a FAILED output and is FORBIDDEN.
+
+Required visible changes in the output vs the TARGET photo:
+- TOP garment: replace TARGET's current top with the MODEL's top (same garment type, color, pattern, fabric, sleeves, neckline as the MODEL).
+- BOTTOM garment: replace TARGET's current bottom (skirt/pants/shorts) with the MODEL's bottom (same garment type, length, color, pattern, fabric as the MODEL). If MODEL wears a short skirt and TARGET wears a long skirt, the OUTPUT must show the SHORT skirt from the MODEL — do NOT keep the TARGET's long skirt.
+- FOOTWEAR: replace with the MODEL's footwear if visible.
+- ACCESSORIES on the body (bag, belt): transfer from MODEL when present.
+What stays the same: face, body shape, pose, background, lighting, and (unless explicitly enabled) hair and headwear.
+
+If, after generation, the clothing in the output still looks like the TARGET's original outfit, the output is INVALID — regenerate with the MODEL's outfit fully applied.
+
+=== OUTFIT TRANSFER - TWO-PHASE PROCESS ===${headRule}${faceSafetyRule}
 
 === PHASE 1: STUDY AND MEMORIZE THE TARGET PERSON (HIGHEST PRIORITY) ===
 Look at the TARGET PERSON photo below FIRST. Memorize EVERYTHING about them:
