@@ -1,0 +1,1 @@
+ALTER TABLE public.try_on_history ADD COLUMN IF NOT EXISTS source_outfit_id uuid;
