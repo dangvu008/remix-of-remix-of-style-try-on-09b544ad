@@ -56,6 +56,7 @@ export const OutfitTransferMode = () => {
   const [showBuyGems, setShowBuyGems] = useState(false);
   const [includeHairstyle, setIncludeHairstyle] = useState(false);
   const [includeHat, setIncludeHat] = useState(false);
+  const [hatOnly, setHatOnly] = useState(false);
   const [eyeLockStrict, setEyeLockStrict] = useState(true);
   const [autoRetryOnEyeFail, setAutoRetryOnEyeFail] = useState(true);
 
