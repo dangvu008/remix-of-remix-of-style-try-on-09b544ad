@@ -16,9 +16,12 @@ interface Profile {
 
 interface ProfilePageProps {
   onNavigateToHistory?: () => void;
+  onNavigateToSettings?: () => void;
+  onNavigateToHelp?: () => void;
+  onNavigateToOrders?: () => void;
 }
 
-export const ProfilePage = ({ onNavigateToHistory }: ProfilePageProps) => {
+export const ProfilePage = ({ onNavigateToHistory, onNavigateToSettings, onNavigateToHelp, onNavigateToOrders }: ProfilePageProps) => {
   const { user, signOut, loading } = useAuth();
   const { t } = useLanguage();
   const navigate = useNavigate();
@@ -76,6 +79,12 @@ export const ProfilePage = ({ onNavigateToHistory }: ProfilePageProps) => {
       setShowAISettings(true);
     } else if (key === 'gem-history') {
       setShowGemTx(true);
+    } else if (key === 'orders' && onNavigateToOrders) {
+      onNavigateToOrders();
+    } else if (key === 'settings' && onNavigateToSettings) {
+      onNavigateToSettings();
+    } else if (key === 'help' && onNavigateToHelp) {
+      onNavigateToHelp();
     } else {
       toast.info(`${t('profile_developing')} ${menuItems.find(m => m.key === key)?.label}`);
     }
