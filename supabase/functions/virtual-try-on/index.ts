@@ -127,10 +127,15 @@ YOU MUST FOLLOW THESE RULES EXACTLY:
 
 2. CLOTHING PLACEMENT (CRITICAL):
    - SHOES must be WORN ON THE FEET of the person, NOT floating or placed beside them
-   - TOPS/SHIRTS must replace the current top the person is wearing
-   - BOTTOMS/PANTS must replace the current bottom the person is wearing
+   - TOPS/SHIRTS must FULLY replace the current top — remove ALL of the original top including sleeves, collar, cuffs, hem. No fragment of the previous shirt/blouse may remain visible anywhere on arms, shoulders, neck, or torso.
+   - BOTTOMS/PANTS must FULLY replace the current bottom — remove ALL of the original skirt/pants/shorts including waistband and any visible fabric. No fragment may remain on hips, thighs, or legs.
+   - DRESSES / JUMPSUITS / ONE-PIECE GARMENTS replace BOTH top AND bottom at once. You MUST remove the entire original top (including all sleeve fabric on both arms, even if the new dress has shorter sleeves — re-render the bare arm skin underneath using the person's actual skin tone) AND the entire original bottom. Do NOT leave puffy sleeves, cuffs, or any colored fabric from the original outfit poking out from under or beside the new dress.
+   - When the new garment has shorter/different sleeves than the original, the exposed arm areas MUST be re-rendered as natural bare skin matching the person's skin tone — never keep the original sleeve fabric as a "second layer".
    - ACCESSORIES must be worn properly (bags on shoulder, glasses on face, etc.)
    - HAIR/HAT items MUST BE WORN ON THE HEAD without changing the face (follow the HAIR/HEADWEAR MODE steps above).
+
+CRITICAL ANTI-GHOSTING CHECK: Before output, scan the arms, shoulders, neckline, waist, and hem of the new outfit. If ANY fabric, color, or texture from the ORIGINAL clothing is still visible (e.g. green sleeves remaining when applying a red dress), you MUST redo and erase those remnants by re-rendering bare skin or the new garment in that area.
+
 
 3. COLOR & DESIGN ACCURACY (CRITICAL):
    - Each clothing item MUST have the EXACT SAME COLOR as shown in its reference image
