@@ -117,7 +117,34 @@ serve(async (req) => {
         : `\n\n!!! FACE PRESERVATION (RELAXED EYE LOCK) !!!\nKeep the TARGET PERSON's facial identity intact (same eyes shape/color, brows, nose, mouth, jaw, ears, skin tone, freckles). Minor re-rendering of eye pixels for lighting/anti-aliasing is acceptable, but do NOT change identity, eye size/spacing, gaze direction, or iris color. Hair and headwear edits should still avoid crossing into facial features beyond what natural lighting requires.\n`)
       : '';
 
-    const prompt = `!!! PRIMARY TASK: OUTFIT REPLACEMENT IS MANDATORY !!!
+    const hatOnlyPrompt = `!!! PRIMARY TASK: HAT-ONLY TRANSFER — NOTHING ELSE CHANGES !!!
+
+Your ONLY job is to take the HAT/CAP/HEADWEAR worn by the MODEL and place it on the TARGET PERSON's head. EVERYTHING ELSE in the TARGET photo must remain 100% PIXEL-IDENTICAL to the original TARGET image.
+
+ABSOLUTE PRESERVATION (DO NOT MODIFY ANY OF THESE):
+- TARGET's clothing: keep every garment EXACTLY as in the TARGET photo — same top, same bottom, same dress/skirt, same footwear, same accessories, same colors, same patterns, same fabric, same wrinkles. DO NOT replace, recolor, or restyle any clothing.
+- TARGET's hair: keep the same hairline, color, length, parting, texture, volume. Only the area covered by the new hat may be hidden by the hat — the rest of the hair stays untouched.
+- TARGET's face: eyes, eyebrows, nose, mouth, jaw, cheeks, ears, skin tone, skin texture, freckles, moles, expression — PIXEL-IDENTICAL.
+- TARGET's body shape, pose, hands, arms, legs, posture — PIXEL-IDENTICAL.
+- TARGET's background, lighting, color temperature, camera angle — PIXEL-IDENTICAL.
+
+WHAT TO DO:
+1. From the MODEL photo, extract ONLY the headwear (hat/cap/helmet/beanie/visor): its exact shape, color, material, logo, brim, angle, tilt.
+2. If the TARGET is already wearing headwear, REMOVE the TARGET's original headwear first, then place the MODEL's headwear in its place, fitted to the TARGET's head size and tilt.
+3. If the TARGET has no headwear, simply add the MODEL's headwear on top of the TARGET's existing hair, naturally fitted.
+4. Match the hat's lighting and shadows to the TARGET photo (not the MODEL photo).
+
+FORBIDDEN OPERATIONS:
+- DO NOT transfer the MODEL's clothing, shoes, bag, hair, hairstyle, body, face, pose, or background.
+- DO NOT redraw, beautify, smooth, or restyle the TARGET's face, hair, or clothing.
+- DO NOT change the TARGET's outfit colors or fabrics in any way.
+- DO NOT change the TARGET's pose or camera angle.
+
+VERIFICATION before output: Place the output and the TARGET photo side by side. The ONLY visible difference must be the hat on the head. If the clothing, hair (outside the hat area), face, pose, or background look any different from the original TARGET photo, the output is INVALID and must be regenerated.
+
+OUTPUT: ONE photorealistic image of the TARGET PERSON, completely unchanged except wearing the MODEL's hat.`;
+
+    const fullTransferPrompt = `!!! PRIMARY TASK: OUTFIT REPLACEMENT IS MANDATORY !!!
 You MUST replace the TARGET PERSON's CURRENT clothing with the MODEL's clothing. The output image MUST visibly differ from the TARGET photo in the clothing region. Returning the TARGET image unchanged (or with the TARGET's original outfit still visible) is a FAILED output and is FORBIDDEN.
 
 Required visible changes in the output vs the TARGET photo:
@@ -185,6 +212,8 @@ ${hatInstruction}
    - Pay attention to: shininess/matte, weave pattern, thickness, stiffness, drape behavior
 
 OUTPUT: ONE photorealistic image of the TARGET PERSON in their original pose, with the model's outfit${includeHairstyle ? ' and hairstyle' : ''}${includeHat ? ' and headwear' : ''} applied. The person must be 100% recognizable as themselves (same face).`;
+
+    const prompt = isHatOnly ? hatOnlyPrompt : fullTransferPrompt;
 
     const baseContentArray = [
       { type: "text", text: prompt },
